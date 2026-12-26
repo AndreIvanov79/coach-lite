@@ -39,23 +39,23 @@ export function decodeWorkout(param: string): Workout | null {
  * a defense only next to a punch already practised, one task per round, from simple to complex, everything in the last round.
  */
 export const PROGRAMS = {
-  first: { level: "novice", rounds: 4, work: 90, rest: 60, pace: "slow", combos: ["1", "2", "11", "12", "1o", "112"], grow: true },
-  jab: { level: "novice", rounds: 5, work: 120, rest: 60, pace: "medium", combos: ["1", "11", "1a", "s1", "1o1", "11a", "1s1", "d1a"], grow: true },
-  straight: { level: "novice", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["12", "21", "o12", "112", "121", "212"], grow: true },
-  defense: { level: "middle", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["s2", "o12", "1s2", "d3", "12o2", "12d32", "1s23", "1s212"], grow: true },
-  hook: { level: "middle", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["3", "13", "23", "123", "1132", "d32", "1h3", "12312"], grow: true },
-  body: { level: "middle", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["a", "a2", "1b", "a12", "12b", "2h", "1b3", "12h3"], grow: true },
-  uppercut: { level: "middle", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["6", "16", "63", "126", "d63", "253", "1263", "56312"], grow: true },
-  bag: { level: "fighter", rounds: 8, work: 180, rest: 60, pace: "fast", combos: ["1123", "12h3", "2323", "1b32", "11263", "h3212", "12d323", "1232h3"], grow: true },
-  fight: { level: "fighter", rounds: 3, work: 180, rest: 60, pace: "fast", combos: ["1", "12", "11a", "1s2", "o12", "123", "12d32", "1b3", "s23", "1126"] },
+  first: { level: "amateur", rounds: 4, work: 90, rest: 60, pace: "slow", combos: ["1", "2", "11", "12", "1o", "112"], grow: true },
+  jab: { level: "amateur", rounds: 5, work: 120, rest: 60, pace: "medium", combos: ["1", "11", "1a", "s1", "1o1", "11a", "1s1", "d1a"], grow: true },
+  straight: { level: "amateur", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["12", "21", "o12", "112", "121", "212"], grow: true },
+  defense: { level: "advanced", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["s2", "o12", "1s2", "d3", "12o2", "12d32", "1s23", "1s212"], grow: true },
+  hook: { level: "advanced", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["3", "13", "23", "123", "1132", "d32", "1h3", "12312"], grow: true },
+  body: { level: "advanced", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["a", "a2", "1b", "a12", "12b", "2h", "1b3", "12h3"], grow: true },
+  uppercut: { level: "advanced", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["6", "16", "63", "126", "d63", "253", "1263", "56312"], grow: true },
+  bag: { level: "professional", rounds: 8, work: 180, rest: 60, pace: "fast", combos: ["1123", "12h3", "2323", "1b32", "11263", "h3212", "12d323", "1232h3"], grow: true },
+  fight: { level: "professional", rounds: 3, work: 180, rest: 60, pace: "fast", combos: ["1", "12", "11a", "1s2", "o12", "123", "12d32", "1b3", "s23", "1126"] },
   timer: { rounds: 6, work: 180, rest: 60, pace: "medium", combos: [] }
-} as const satisfies Record<string, { rounds: number; work: number; rest: number; pace: Pace; combos: readonly string[]; grow?: true; level?: "novice" | "middle" | "fighter" }>;
+} as const satisfies Record<string, { rounds: number; work: number; rest: number; pace: Pace; combos: readonly string[]; grow?: true; level?: "amateur" | "advanced" | "professional" }>;
 export type ProgramId = keyof typeof PROGRAMS;
 export function program(id: ProgramId): Workout {
   const { rounds, work, rest, pace, combos, grow } = PROGRAMS[id] as { rounds: number; work: number; rest: number; pace: Pace; combos: readonly string[]; grow?: true };
   return { rounds, work, rest, pace, combos: [...combos], ...(grow ? { grow } : {}) };
 }
-export const levelOf = (id: ProgramId) => (PROGRAMS[id] as { level?: "novice" | "middle" | "fighter" }).level ?? null;
+export const levelOf = (id: ProgramId) => (PROGRAMS[id] as { level?: "amateur" | "advanced" | "professional" }).level ?? null;
 
 /** What is called in this round. "grow": the list is learnt in order, a round adds the next ones to the latest; the last round has them all. */
 export function roundCombos(w: Workout, round: number): string[] {

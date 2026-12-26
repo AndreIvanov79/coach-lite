@@ -45,7 +45,7 @@ Telegram serves itself, so `tgcloud.jsonc` publishes `miniapp/dist` there; on Gi
 First time: BotFather → bot → Serverless → CLI Access; `npx tgcloud login`; `cp secrets.example.js tgcloud/lib/secrets.js`
 and put the Anthropic key there (git ignores the file). Then `npm run cloud:push`; put the printed address into
 BotFather → Main Mini App. Try without the app:
-`npx tgcloud run endpoints/compose '{ level: "novice", minutes: 20, goals: [] }' --ctx '{ initData: { user: { id: 1 } } }'`.
+`npx tgcloud run endpoints/compose '{ level: "amateur", minutes: 20, goals: [] }' --ctx '{ initData: { user: { id: 1 } } }'`.
 
 ## Programs
 

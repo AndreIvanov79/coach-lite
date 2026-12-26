@@ -4,19 +4,19 @@
 // what the model has written. No React and no Telegram here.
 import { LIMIT, PREPARE, PROGRAMS, totalSeconds, validateWorkout,              } from "./workout.js";
 
-export const LEVELS = ["novice", "middle", "fighter"]         ;
+export const LEVELS = ["amateur", "advanced", "professional"]         ;
 
 /** Longest combination, moves already taught, length of a round and of rest. */
 export const RULES                                                                               = {
-  novice: { moves: "12abosd", length: 3, work: 120, rest: 60 },
-  middle: { moves: "12356abhosd", length: 5, work: 120, rest: 60 },
-  fighter: { moves: "123456abhiosd", length: 8, work: 180, rest: 60 }
+  amateur: { moves: "12abosd", length: 3, work: 120, rest: 60 },
+  advanced: { moves: "12356abhosd", length: 5, work: 120, rest: 60 },
+  professional: { moves: "123456abhiosd", length: 8, work: 180, rest: 60 }
 };
 export const GOALS = ["jab", "straight", "defense", "hook", "body", "uppercut"]         ;
 
 const HITS                       = { jab: /^(?:[1aosd])+$/, straight: /2/, defense: /[sdo]/, hook: /[34]/, body: /[abhi]/, uppercut: /[56]/ };
-/** Hooks and uppercuts are not for a novice yet. */
-export const goalsFor = (level       )         => GOALS.filter(g => level !== "novice" || (g !== "hook" && g !== "uppercut"));
+/** Hooks and uppercuts are not for an amateur yet. */
+export const goalsFor = (level       )         => GOALS.filter(g => level !== "amateur" || (g !== "hook" && g !== "uppercut"));
 export const MINUTES = [5, 60]         ;
 
 export function validateWish(v         )              {
@@ -57,13 +57,13 @@ export function roundsFor(minutes        , work        , rest        )         {
 }
 /** A workout for the wish without any model: most combinations work on the goals, the rest is the base; simple ones first. */
 export function compose(wish      , random               = Math.random)          {
-  const r = RULES[wish.level], known = BANK.filter(c => c.length <= r.length && [...c].every(m => r.moves.includes(m)) && (wish.level === "novice" || c.length > 1));
+  const r = RULES[wish.level], known = BANK.filter(c => c.length <= r.length && [...c].every(m => r.moves.includes(m)) && (wish.level === "amateur" || c.length > 1));
   const shuffled = (l          ) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const picked = new Set        (), size = 8, each = wish.goals.length ? Math.floor(6 / wish.goals.length) : 0;
   for (const g of wish.goals) { let n = 0; for (const c of shuffled(known.filter(x => HITS[g].test(x)))) { if (n >= each) break; if (!picked.has(c)) { picked.add(c); n++; } } }
   for (const c of shuffled(known.filter(x => /^[12]/.test(x)))) { if (picked.size >= size) break; picked.add(c); }
   const work = Math.min(r.work, wish.minutes < 10 ? 90 : r.work), combos = [...picked].sort((a, b) => a.length - b.length);
-  return { rounds: roundsFor(wish.minutes, work, r.rest), work, rest: r.rest, pace: wish.level === "novice" ? "slow" : "medium", combos, grow: true };
+  return { rounds: roundsFor(wish.minutes, work, r.rest), work, rest: r.rest, pace: wish.level === "amateur" ? "slow" : "medium", combos, grow: true };
 }
 
 /** Exercises for what the video analysis found: a short, slow workout on just that. Texts are "drill.<id>" and "drill.<id>.tip". */

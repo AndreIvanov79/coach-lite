@@ -8,7 +8,7 @@ import type { Workout } from "../lib/workout.ts";
 // What was chosen last time: a habit of this device.
 const PREF = "cdl_find";
 type Pref = { level: Level; minutes: number };
-function readPref(): Pref { try { const o = JSON.parse(localStorage.getItem(PREF) ?? "{}"); return { level: LEVELS.includes(o.level) ? o.level : "novice", minutes: Number.isInteger(o.minutes) && o.minutes >= MINUTES[0] && o.minutes <= MINUTES[1] ? o.minutes : 20 }; } catch { return { level: "novice", minutes: 20 }; } }
+function readPref(): Pref { try { const o = JSON.parse(localStorage.getItem(PREF) ?? "{}"); return { level: LEVELS.includes(o.level) ? o.level : "amateur", minutes: Number.isInteger(o.minutes) && o.minutes >= MINUTES[0] && o.minutes <= MINUTES[1] ? o.minutes : 20 }; } catch { return { level: "amateur", minutes: 20 }; } }
 
 /** Level, time and goals → a workout; with the agent, also a wish in plain words. */
 export function Find({ onFound }: { onFound: (f: Found) => void }) {

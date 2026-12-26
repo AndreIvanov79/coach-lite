@@ -22,7 +22,7 @@ export const fetch = async (url, init) => { m.sent.push({ url, ...init, body: JS
 fs.writeFileSync(path.join(dir, "lib/secrets.js"), 'export const ANTHROPIC_API_KEY = "test-key";');
 const compose = (await import(pathToFileURL(path.join(dir, "endpoints/compose.js")).href)).default, { check } = await import(pathToFileURL(path.join(dir, "lib/coach.js")).href);
 const sdk = globalThis.__sdk, ctx = id => ({ initData: { user: { id, first_name: "Иван" } } });
-const wish = { level: "novice", minutes: 20, goals: ["defense"] };
+const wish = { level: "amateur", minutes: 20, goals: ["defense"] };
 const good = { title: "Slip and answer", why: "Trains the slip.", rounds: 6, work: 120, rest: 60, pace: "slow", combos: ["1", "2", "s2", "12", "o12", "1s2"] };
 
 test("a good answer goes through; the person's name and id do not reach the model", async () => {

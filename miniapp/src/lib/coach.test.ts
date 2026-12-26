@@ -10,7 +10,7 @@ test("every composed workout passes the coach's check", () => {
   }
 });
 test("the check catches what a model may get wrong", () => {
-  const wish: Wish = { level: "novice", minutes: 20, goals: ["defense"] };
+  const wish: Wish = { level: "amateur", minutes: 20, goals: ["defense"] };
   const w = { rounds: 6, work: 120, rest: 60, pace: "slow", combos: ["1", "2", "s2", "12", "o12", "1s2"], grow: true };
   assert.deepEqual(check(w, wish), []);
   const has = (part: object, re: RegExp) => assert.match(check({ ...w, ...part }, wish).join("\n"), re);
@@ -18,13 +18,13 @@ test("the check catches what a model may get wrong", () => {
   has({ rounds: 2 }, /lasts only/); has({ combos: ["1", "2", "11", "12", "112", "121"] }, /goal "defense"/); has({ combos: ["1", "s", "s2", "12"] }, /no punch/);
   has({ combos: ["1s2", "o12", "121", "1", "2", "s2"] }, /simple to complex/); has({ combos: "12" }, /Not a valid workout/); has({ work: 180 }, /longer than 120/); has({ combos: ["1", "1", "s2", "o2"] }, /twice/);
 });
-test("programs keep to their level; drills are within a novice's reach", () => {
+test("programs keep to their level; drills are within an amateur's reach", () => {
   for (const id of Object.keys(PROGRAMS) as ProgramId[]) { const level = levelOf(id); if (!level) continue; const r = RULES[level]; for (const c of program(id).combos) assert.ok(c.length <= r.length && [...c].every(m => r.moves.includes(m)), id + " " + c); assert.ok(program(id).work <= r.work); }
-  for (const id of Object.keys(DRILLS) as DrillId[]) { const w = drill(id); assert.deepEqual(validateWorkout(w), w); assert.ok(w.combos.every(c => c.length <= 3 && [...c].every(m => RULES.novice.moves.includes(m)))); assert.ok(totalSeconds(w) < 600); }
+  for (const id of Object.keys(DRILLS) as DrillId[]) { const w = drill(id); assert.deepEqual(validateWorkout(w), w); assert.ok(w.combos.every(c => c.length <= 3 && [...c].every(m => RULES.amateur.moves.includes(m)))); assert.ok(totalSeconds(w) < 600); }
   assert.deepEqual(drillsFor(["guard_drop", "guard_low", "elbow_open", "strong_rotation"]), ["guard", "elbow"]);
 });
 test("a wish from outside is checked", () => {
-  assert.deepEqual(validateWish({ level: "novice", minutes: 20, goals: ["hook", "jab", "x"], extra: 1 }), { level: "novice", minutes: 20, goals: ["jab"] });
-  for (const v of [null, {}, { level: "pro", minutes: 20, goals: [] }, { level: "novice", minutes: 500, goals: [] }, { level: "novice", minutes: 20 }]) assert.equal(validateWish(v), null);
+  assert.deepEqual(validateWish({ level: "amateur", minutes: 20, goals: ["hook", "jab", "x"], extra: 1 }), { level: "amateur", minutes: 20, goals: ["jab"] });
+  for (const v of [null, {}, { level: "pro", minutes: 20, goals: [] }, { level: "amateur", minutes: 500, goals: [] }, { level: "amateur", minutes: 20 }]) assert.equal(validateWish(v), null);
   assert.equal(GOALS.length, 6);
 });

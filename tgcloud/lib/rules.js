@@ -8,8 +8,8 @@ export const PRINCIPLES = `
 - One task per round. Start simple, add a little each round, repeat everything in the last round.
 - A combination ends in balance. The cross works best after a jab. Change level (body, then head) rather than only adding punches.
 - The hand that is not punching stays at the cheekbone, its elbow covers the belly. If the guard is the problem: slow pace, one to three punches.
-- Novices: rounds up to 2 minutes, slow pace. Technique drops with fatigue, so less volume beats sloppy volume.
-- Fighters: rounds of 3 minutes with 1 minute rest, as in a bout.
+- Level "amateur" means someone still learning the basics: rounds up to 2 minutes, slow pace. Technique drops with fatigue, so less volume beats sloppy volume.
+- Level "professional" means an experienced boxer: rounds of 3 minutes with 1 minute rest, as in a bout.
 - Never promise results, never give medical or weight advice.`;
 export const MOVES = `
 1 jab, 2 cross, 3 lead hook, 4 rear hook, 5 lead uppercut, 6 rear uppercut,
