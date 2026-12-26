@@ -321,12 +321,16 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   await p.evaluate(() => window.__tg.back()); await p.waitForSelector("h1:text('Получен разбор')"); await p.evaluate(() => window.__tg.back());
   await p.click("button.train-card"); await p.click("button.train-card:has-text('Подобрать')");
   assert.equal(await p.locator("button.chip:has-text('Хуки')").count(), 0, "no hooks for a beginner");
-  assert.equal(await p.locator("textarea").count(), 0, "no free text without the agent");
   await p.click("role=radio[name='Продвинутый']"); await p.click("button.chip:has-text('Хуки')"); await shot(p, "20-find");
   await p.click("button:text-is('Подобрать')");
   await p.waitForSelector("h1:text('Подобранная тренировка')"); assert.equal(await p.locator(".combo").count(), 8);
   assert.ok(await p.locator(".combo:has-text('хук')").count() >= 2);
   await p.evaluate(() => window.__tg.back()); await p.waitForSelector("h1:text('Подобрать тренировку')");
+  await p.fill("textarea", "устаю в третьем раунде, хочу больше ног, 30 минут, без апперкотов"); await shot(p, "23-words");
+  await p.click("button:text-is('Подобрать')");
+  await p.waitForSelector("text=Понял так: Продвинутый, 30 мин, работа ног."); await p.waitForSelector("text=/отдых 0:40/");
+  assert.equal(await p.locator(".combo:has-text('апперкот')").count(), 0); assert.ok(await p.locator(".combo:has-text('назад')").count() >= 3); await shot(p, "24-words-result");
+  await p.evaluate(() => window.__tg.back()); await p.fill("textarea", "просто так"); await p.click("button:text-is('Подобрать')"); await p.waitForSelector("text=Текст не понял");
   await p.context().close();
 
   const c = await phone(), host = "https://app1.tgcloud.ai/";

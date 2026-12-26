@@ -208,5 +208,11 @@ export const en: Record<StringKey, string> = {
   "drill.stance": "Stance after a step",
   "drill.stance.tip": "After every step look at your feet: a little wider than the shoulders, knees soft, weight in the middle.",
   "drill.head": "Head off the line",
-  "drill.head.tip": "Slip with the legs and body, do not lean forward. Keep looking where the opponent would stand."
+  "drill.head.tip": "Slip with the legs and body, do not lean forward. Keep looking where the opponent would stand.",
+  "goal.footwork": "Footwork",
+  "find.wordsHint": "You can dictate it on the keyboard. I understand level, minutes, punches, defense, footwork, tiredness and “no hooks”.",
+  "find.understood": "Understood as: {list}.",
+  "find.min": "{n} min",
+  "find.later": "For the next level: {list}.",
+  "find.notUnderstood": "I did not understand the text; this follows the buttons."
 };

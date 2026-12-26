@@ -12,9 +12,9 @@ export const RULES                                                              
   advanced: { moves: "12356abhosd", length: 5, work: 120, rest: 60 },
   professional: { moves: "123456abhiosd", length: 8, work: 180, rest: 60 }
 };
-export const GOALS = ["jab", "straight", "defense", "hook", "body", "uppercut"]         ;
+export const GOALS = ["jab", "straight", "defense", "hook", "body", "uppercut", "footwork"]         ;
 
-const HITS                       = { jab: /^(?:[1aosd])+$/, straight: /2/, defense: /[sdo]/, hook: /[34]/, body: /[abhi]/, uppercut: /[56]/ };
+const HITS                       = { jab: /^(?:[1aosd])+$/, straight: /2/, defense: /[sdo]/, hook: /[34]/, body: /[abhi]/, uppercut: /[56]/, footwork: /o/ };
 /** Hooks and uppercuts are not for an amateur yet. */
 export const goalsFor = (level       )         => GOALS.filter(g => level !== "amateur" || (g !== "hook" && g !== "uppercut"));
 export const MINUTES = [5, 60]         ;
@@ -49,21 +49,24 @@ export function check(raw         , wish      )           {
   return bad;
 }
 
-const MORE = ["2", "21", "1b", "a1", "s2", "o2", "d2", "1s2", "2s2", "1d2", "2o1", "12s", "3", "13", "23", "d3", "s3", "32", "6", "16", "26", "63", "52", "5", "h3", "1h", "26", "1163", "2563", "12s23", "d3212", "1a2h3", "1236", "12652", "1bh32", "12o123", "1s2d32", "12i", "124", "1265312"];
+const MORE = ["11o", "1o2", "o11", "12o3", "o123", "o1", "o2", "2", "21", "1b", "a1", "s2", "o2", "d2", "1s2", "2s2", "1d2", "2o1", "12s", "3", "13", "23", "d3", "s3", "32", "6", "16", "26", "63", "52", "5", "h3", "1h", "26", "1163", "2563", "12s23", "d3212", "1a2h3", "1236", "12652", "1bh32", "12o123", "1s2d32", "12i", "124", "1265312"];
 const BANK = [...new Set([...Object.values(PROGRAMS).flatMap(p => p.combos                     ), ...MORE])];
 /** How many rounds of this length fit into the time. */
 export function roundsFor(minutes        , work        , rest        )         {
   return Math.min(LIMIT.rounds[1], Math.max(LIMIT.rounds[0], Math.floor((minutes * 60 - PREPARE + rest) / (work + rest))));
 }
 /** A workout for the wish without any model: most combinations work on the goals, the rest is the base; simple ones first. */
-export function compose(wish      , random               = Math.random)          {
-  const r = RULES[wish.level], known = BANK.filter(c => c.length <= r.length && [...c].every(m => r.moves.includes(m)) && (wish.level === "amateur" || c.length > 1));
+/** What the words of a wish add to the buttons (wish.ts). */
+
+export function compose(wish      , random               = Math.random, tweaks         = {})          {
+  const r = RULES[wish.level], known = BANK.filter(c => c.length <= r.length && [...c].every(m => r.moves.includes(m)) && (wish.level === "amateur" || c.length > 1) && !(tweaks.avoid ?? []).some(g => g !== "jab" && g !== "straight" && HITS[g].test(c)));
   const shuffled = (l          ) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const picked = new Set        (), size = 8, each = wish.goals.length ? Math.floor(6 / wish.goals.length) : 0;
+  const picked = new Set        (), size = 8, each = wish.goals.length ? Math.max(1, Math.floor(6 / wish.goals.length)) : 0;
   for (const g of wish.goals) { let n = 0; for (const c of shuffled(known.filter(x => HITS[g].test(x)))) { if (n >= each) break; if (!picked.has(c)) { picked.add(c); n++; } } }
   for (const c of shuffled(known.filter(x => /^[12]/.test(x)))) { if (picked.size >= size) break; picked.add(c); }
   const work = Math.min(r.work, wish.minutes < 10 ? 90 : r.work), combos = [...picked].sort((a, b) => a.length - b.length);
-  return { rounds: roundsFor(wish.minutes, work, r.rest), work, rest: r.rest, pace: wish.level === "amateur" ? "slow" : "medium", combos, grow: true };
+  const rest = tweaks.rest ?? r.rest;
+  return { rounds: roundsFor(wish.minutes, work, rest), work, rest, pace: tweaks.pace ?? (wish.level === "amateur" ? "slow" : "medium"), combos, grow: true };
 }
 
 /** Exercises for what the video analysis found: a short, slow workout on just that. Texts are "drill.<id>" and "drill.<id>.tip". */

@@ -39,7 +39,7 @@ Publishing: `deploy/github-pages.yml` (copy to `.github/workflows/pages.yml`) bu
 `lib/coach.ts` holds the coach's rules: levels, allowed moves, a check of any workout, a choice by rules (no model), and
 drills for the analyzer's findings. The same file, as JavaScript (`npm run cloud`), runs in Telegram Serverless (`tgcloud/`):
 `endpoints/compose.js` → `lib/agent.js` asks Claude Haiku 5.5, code checks the answer, mistakes go back once, and if that
-fails the rules choose. Limits: 10 requests a day per person, 300 in all. Telegram's endpoints answer only a Mini App that
+fails the rules choose. Without the agent `lib/wish.ts` reads the person's words with a dictionary. Limits: 10 requests a day per person, 300 in all. Telegram's endpoints answer only a Mini App that
 Telegram serves itself, so `tgcloud.jsonc` publishes `miniapp/dist` there; on GitHub Pages the app works without the agent.
 
 First time: BotFather → bot → Serverless → CLI Access; `npx tgcloud login`; `cp secrets.example.js tgcloud/lib/secrets.js`

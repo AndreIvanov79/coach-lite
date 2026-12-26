@@ -4,7 +4,7 @@
 import { LIMIT, type Move, type Pace, type Workout } from "./workout.ts";
 
 export type Dictated = Partial<Pick<Workout, "rounds" | "work" | "rest" | "pace">> & { combos: string[]; unknown: string[] };
-const NUM: Record<string, number> = {};
+export const NUM: Record<string, number> = {};
 const nums = (value: number, words: string) => { for (const w of words.split(" ")) NUM[w] = value; };
 nums(1, "один одна одну раз one un unu o"); nums(2, "два две two doi doua"); nums(3, "три three trei"); nums(4, "четыре four patru"); nums(5, "пять five cinci"); nums(6, "шесть six sase");
 nums(7, "семь seven sapte"); nums(8, "восемь eight opt"); nums(9, "девять nine noua"); nums(10, "десять ten zece"); nums(11, "одиннадцать eleven unsprezece"); nums(12, "двенадцать twelve doisprezece");

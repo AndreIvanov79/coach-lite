@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useLanguage, useT, type StringKey } from "../i18n/index.ts";
+import { useLanguage, useT, type Language, type StringKey } from "../i18n/index.ts";
+import { translate } from "../i18n/strings.ts";
 import { LEVELS, MINUTES, goalsFor, drill, drillsFor, type Goal, type Level } from "../lib/coach.ts";
 import { findWorkout, hasAgent, type Found } from "../lib/cloudfn.ts";
 import type { Summary } from "../../../shared/summary.ts";
@@ -9,6 +10,15 @@ import type { Workout } from "../lib/workout.ts";
 const PREF = "cdl_find";
 type Pref = { level: Level; minutes: number };
 function readPref(): Pref { try { const o = JSON.parse(localStorage.getItem(PREF) ?? "{}"); return { level: LEVELS.includes(o.level) ? o.level : "amateur", minutes: Number.isInteger(o.minutes) && o.minutes >= MINUTES[0] && o.minutes <= MINUTES[1] ? o.minutes : 20 }; } catch { return { level: "amateur", minutes: 20 }; } }
+
+/** What stands above the workout: the coach's words from the model, or what the dictionary understood. */
+export function foundNote(f: Found, lang: Language): string | undefined {
+  const t = (k: string, p?: Record<string, string | number>) => translate(lang, k as StringKey, p), out = [f.why], u = f.understood;
+  if (u) out.push(t("find.understood", { list: [t("level." + u.wish.level), t("find.min", { n: u.wish.minutes }), ...u.wish.goals.map(g => t("goal." + g).toLowerCase())].join(", ") }));
+  if (u?.later.length) out.push(t("find.later", { list: u.later.map(g => t("goal." + g).toLowerCase()).join(", ") }));
+  if (f.note) out.push(t(f.note === "limit" ? "find.limit" : f.note === "words" ? "find.notUnderstood" : "find.rules"));
+  return out.filter(Boolean).join(" ") || undefined;
+}
 
 /** Level, time and goals → a workout; with the agent, also a wish in plain words. */
 export function Find({ onFound }: { onFound: (f: Found) => void }) {
@@ -34,12 +44,10 @@ export function Find({ onFound }: { onFound: (f: Found) => void }) {
         <div className="chips">{allowed.map(g => <button key={g} className={"chip" + (goals.includes(g) ? " chip--on" : "")} aria-pressed={goals.includes(g)} onClick={() => setGoals(l => l.includes(g) ? l.filter(x => x !== g) : [...l, g])}>{t(("goal." + g) as StringKey)}</button>)}</div>
         <p className="hint">{t("find.goalsHint")}</p>
       </section>
-      {agent && (
         <section className="group"><h3>{t("find.words")}</h3>
           <textarea className="input" rows={3} maxLength={300} value={text} placeholder={t("find.example")} aria-label={t("find.words")} onChange={e => setText(e.target.value)} />
-          <p className="hint">{t("find.privacy")}</p>
+          <p className="hint">{t(agent ? "find.privacy" : "find.wordsHint")}</p>
         </section>
-      )}
       <div className="spacer" />
       <button className="button button--wide sticky" disabled={busy} onClick={() => void go()}>{t(busy ? "find.busy" : "find.go")}</button>
     </div>

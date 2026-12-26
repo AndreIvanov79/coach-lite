@@ -26,5 +26,5 @@ test("programs keep to their level; drills are within an amateur's reach", () =>
 test("a wish from outside is checked", () => {
   assert.deepEqual(validateWish({ level: "amateur", minutes: 20, goals: ["hook", "jab", "x"], extra: 1 }), { level: "amateur", minutes: 20, goals: ["jab"] });
   for (const v of [null, {}, { level: "pro", minutes: 20, goals: [] }, { level: "amateur", minutes: 500, goals: [] }, { level: "amateur", minutes: 20 }]) assert.equal(validateWish(v), null);
-  assert.equal(GOALS.length, 6);
+  assert.equal(GOALS.length, 7);
 });

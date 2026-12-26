@@ -208,5 +208,11 @@ export const ro: Record<StringKey, string> = {
   "drill.stance": "Garda după pas",
   "drill.stance.tip": "După fiecare pas uită-te la picioare: puțin mai late decât umerii, genunchii moi, greutatea la mijloc.",
   "drill.head": "Capul iese de pe linie",
-  "drill.head.tip": "Eschivează din picioare și trunchi, nu te apleca în față. Privește unde ar sta adversarul."
+  "drill.head.tip": "Eschivează din picioare și trunchi, nu te apleca în față. Privește unde ar sta adversarul.",
+  "goal.footwork": "Joc de picioare",
+  "find.wordsHint": "Poți dicta de pe tastatură. Înțeleg nivelul, minutele, loviturile, apărarea, picioarele, oboseala și „fără croșee”.",
+  "find.understood": "Am înțeles: {list}.",
+  "find.min": "{n} min",
+  "find.later": "Pentru nivelul următor: {list}.",
+  "find.notUnderstood": "Nu am înțeles textul; am ales după butoane."
 };

@@ -9,7 +9,7 @@ import { backButton, haptic, inTelegram, initTelegram, onThemeChange, startParam
 import { decodeSummary, isSummaryParam, type Summary } from "../../shared/summary.ts";
 import { Consent } from "./screens/Consent.tsx";
 import { Detail } from "./screens/Detail.tsx";
-import { Find } from "./screens/Find.tsx";
+import { Find, foundNote } from "./screens/Find.tsx";
 import { Home } from "./screens/Home.tsx";
 import { ModeSelect } from "./screens/ModeSelect.tsx";
 import { Outside } from "./screens/Outside.tsx";
@@ -181,7 +181,7 @@ export function App() {
       case "received": return <Received onDrill={(w, title, note) => setScreen({ name: "workout", w, title, note, from: "train", back: screen })} summary={screen.summary} saved={!!screen.summary && !!items?.some(x => x.id === screen.summary!.id)}
         onSave={saveSummary} onOpen={id => setScreen({ name: "detail", id })} onDone={() => setScreen({ name: "home" })} />;
       case "find": return <Find onFound={f => setScreen({ name: "workout", w: f.w, title: f.title || translate(lang, "find.result"), from: "train", back: { name: "find" },
-        note: [f.why, f.note ? translate(lang, f.note === "limit" ? "find.limit" : "find.rules") : ""].filter(Boolean).join(" ") || undefined })} />;
+        note: foundNote(f, lang) })} />;
       case "train": return <Train onFind={() => setScreen({ name: "find" })} saved={saved} sessions={sessions} onPick={(w, title) => setScreen({ name: "workout", w, title, from: "train" })} />;
       case "workout": return <WorkoutSetup store={boot.store} initial={screen.w} title={screen.title} note={screen.note} fromLink={screen.from === "link"} saved={saved} coach={profile.mode === "coach"} onSaved={setSaved}
         onStart={(w, style, southpaw) => setScreen({ name: "run", w, style, southpaw })} onHome={() => setScreen({ name: "home" })} />;
