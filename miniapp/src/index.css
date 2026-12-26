@@ -149,3 +149,4 @@ textarea.input { width: 100%; flex: none; resize: vertical; }
 .chip--live { background: #c0392b; color: #fff; border-color: transparent; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips .chip { padding: 11px 15px; }
+.run--tire { background: #8a5a12; }

@@ -33,9 +33,9 @@ test("a good answer goes through; the person's name and id do not reach the mode
   const all = JSON.stringify(q.body); assert.ok(!all.includes("77001") && !all.includes("Иван")); assert.ok(all.includes("Russian") && all.includes("tired  legs"));
 });
 test("mistakes go back to the model once", async () => {
-  const n = sdk.sent.length; sdk.answers.push({ ...good, combos: ["1", "2", "s2", "12", "123", "1s2"] }, good);
+  const n = sdk.sent.length; sdk.answers.push({ ...good, combos: ["1", "2", "s2", "12", "125", "1s2"] }, good);
   const r = await compose(wish, ctx(2)); assert.equal(r.by, "model"); assert.equal(sdk.sent.length, n + 2);
-  const back = sdk.sent.at(-1).body.messages; assert.equal(back.length, 3); assert.match(back[2].content[0].content, /"123" uses 3/); assert.equal(back[2].content[0].tool_use_id, back[1].content[0].id);
+  const back = sdk.sent.at(-1).body.messages; assert.equal(back.length, 3); assert.match(back[2].content[0].content, /"125" uses 5/); assert.equal(back[2].content[0].tool_use_id, back[1].content[0].id);
 });
 test("still wrong, or no answer: rules choose", async () => {
   const bad = { ...good, combos: ["123456"] }; sdk.answers.push(bad, bad);

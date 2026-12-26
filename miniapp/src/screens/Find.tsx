@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLanguage, useT, type Language, type StringKey } from "../i18n/index.ts";
 import { translate } from "../i18n/strings.ts";
-import { LEVELS, MINUTES, goalsFor, drill, drillsFor, type Goal, type Level } from "../lib/coach.ts";
+import { GOALS, LEVELS, MINUTES, drill, drillsFor, type Goal, type Level } from "../lib/coach.ts";
 import { findWorkout, hasAgent, type Found } from "../lib/cloudfn.ts";
 import type { Summary } from "../../../shared/summary.ts";
 import type { Workout } from "../lib/workout.ts";
@@ -15,7 +15,7 @@ function readPref(): Pref { try { const o = JSON.parse(localStorage.getItem(PREF
 export function foundNote(f: Found, lang: Language): string | undefined {
   const t = (k: string, p?: Record<string, string | number>) => translate(lang, k as StringKey, p), out = [f.why], u = f.understood;
   if (u) out.push(t("find.understood", { list: [t("level." + u.wish.level), t("find.min", { n: u.wish.minutes }), ...u.wish.goals.map(g => t("goal." + g).toLowerCase())].join(", ") }));
-  if (u?.later.length) out.push(t("find.later", { list: u.later.map(g => t("goal." + g).toLowerCase()).join(", ") }));
+  if (u?.tweaks.stamina) out.push(t("find.stamina." + u.wish.level));
   if (f.note) out.push(t(f.note === "limit" ? "find.limit" : f.note === "words" ? "find.notUnderstood" : "find.rules"));
   return out.filter(Boolean).join(" ") || undefined;
 }
@@ -24,8 +24,7 @@ export function foundNote(f: Found, lang: Language): string | undefined {
 export function Find({ onFound }: { onFound: (f: Found) => void }) {
   const t = useT(), lang = useLanguage(), agent = hasAgent();
   const [pref, setPref] = useState<Pref>(readPref), [goals, setGoals] = useState<Goal[]>([]), [text, setText] = useState(""), [busy, setBusy] = useState(false);
-  const allowed = goalsFor(pref.level);
-  const choose = (p: Partial<Pref>) => { const next = { ...pref, ...p }; setPref(next); setGoals(g => g.filter(x => goalsFor(next.level).includes(x))); try { localStorage.setItem(PREF, JSON.stringify(next)); } catch { /* private mode */ } };
+  const choose = (p: Partial<Pref>) => { const next = { ...pref, ...p }; setPref(next); try { localStorage.setItem(PREF, JSON.stringify(next)); } catch { /* private mode */ } };
   const go = async () => { setBusy(true); const found = await findWorkout({ ...pref, goals }, text.trim().slice(0, 300), lang); setBusy(false); onFound(found); };
   return (
     <div className="screen">
@@ -41,7 +40,7 @@ export function Find({ onFound }: { onFound: (f: Found) => void }) {
         <button className="stepper__button" aria-label={t("find.minutes") + " +"} disabled={pref.minutes >= MINUTES[1]} onClick={() => choose({ minutes: pref.minutes + 5 })}>+</button>
       </div></div>
       <section className="group"><h3>{t("find.goals")}</h3>
-        <div className="chips">{allowed.map(g => <button key={g} className={"chip" + (goals.includes(g) ? " chip--on" : "")} aria-pressed={goals.includes(g)} onClick={() => setGoals(l => l.includes(g) ? l.filter(x => x !== g) : [...l, g])}>{t(("goal." + g) as StringKey)}</button>)}</div>
+        <div className="chips">{GOALS.map(g => <button key={g} className={"chip" + (goals.includes(g) ? " chip--on" : "")} aria-pressed={goals.includes(g)} onClick={() => setGoals(l => l.includes(g) ? l.filter(x => x !== g) : [...l, g])}>{t(("goal." + g) as StringKey)}</button>)}</div>
         <p className="hint">{t("find.goalsHint")}</p>
       </section>
         <section className="group"><h3>{t("find.words")}</h3>

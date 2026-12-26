@@ -55,6 +55,8 @@ teach straight punches before hooks, then defense and counters, then longer comb
 [NCBA coach manual](https://www.ncbaboxing.org/_files/ugd/22b546_9157f9cf4cce442481d5906947bb271b.pdf)); one task per round,
 the last round repeats ([JabMaxx](https://jabmaxx.com/blog/heavy-bag-workout/)); 60-120 s rounds with 60 s rest for beginners
 ([FightPlans](https://fightplans.com/guides/boxing-conditioning-rounds-rest-fight-fitness)). A coach should review changes.
+Amateur is the basic set of the [England Boxing Coaching Handbook, part 1](https://www.englandboxing.org/wp-content/uploads/2022/03/EB_Boxing-Coaching-Handbook-Part-1_v8-002.pdf). Endurance (the owner's rule):
+more rounds, a push inside the round, starting tired; shorter rest only at the professional level.
 
 ## What is here now
 

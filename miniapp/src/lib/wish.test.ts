@@ -12,12 +12,16 @@ test("goals, time and level from plain words", () => {
   assert.equal(understand("я новичок", base).wish.level, "amateur"); assert.equal(understand("готовлюсь к соревнованиям", base).wish.level, "professional"); assert.equal(understand("I am a pro", base).wish.level, "professional");
 });
 test("tired, slow, dropped hands, and what not to do", () => {
-  assert.deepEqual(understand("устаю в третьем раунде", base).tweaks, { rest: 40, pace: "medium" });
+  // Rest is cut for professionals only; the others get rounds, a push and (not amateurs) a tiring minute.
+  assert.deepEqual(understand("устаю в третьем раунде", base).tweaks, { stamina: true, push: true, pace: "medium", tire: true });
+  assert.deepEqual(understand("новичок, устаю", base).tweaks, { stamina: true, push: true, pace: "medium" });
+  assert.equal(understand("профессионал, выносливость", base).tweaks.rest, 40);
+  for (const t of ["", "новичок ", "профи "]) { const u = understand(t + "устаю", base), w = compose(u.wish, Math.random, u.tweaks), plain = compose(understand(t, base).wish); assert.ok(w.rounds > plain.rounds, t); assert.equal(w.push, true); }
   const u = understand("рука опускается", base); assert.equal(u.tweaks.pace, "slow"); assert.deepEqual(u.wish.goals, ["jab", "straight"]);
   const n = understand("защита, без хуков", base); assert.deepEqual(n.wish.goals, ["defense"]); assert.deepEqual(n.tweaks.avoid, ["hook"]);
   for (let i = 0; i < 40; i++) assert.ok(compose(n.wish, Math.random, n.tweaks).combos.every(c => !/[34]/.test(c)));
   assert.deepEqual(understand("no uppercuts please, just body", base).tweaks.avoid, ["uppercut"]);
-  const l = understand("новичок, хочу хуки", base); assert.deepEqual(l.later, ["hook"]); assert.deepEqual(l.wish.goals, []);
+  const l = understand("новичок, хочу хуки", base); assert.deepEqual(l.wish.goals, ["hook"]); assert.ok(compose(l.wish).combos.every(c => !/[45hi]/.test(c)));
   assert.equal(understand("привет", base).any, false);
 });
 test("the buttons stay in force, and the result passes the check", () => {

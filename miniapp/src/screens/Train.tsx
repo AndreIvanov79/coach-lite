@@ -4,7 +4,7 @@ import type { Store } from "../lib/cloud.ts";
 import { Player, word, type Style } from "../lib/player.ts";
 import { backButton, confirmDialog, guardClosing, haptic, openExternal, shareToChat, workoutLink } from "../lib/telegram.ts";
 import { removeWorkout, saveWorkout, week, type Saved, type Session } from "../lib/trainlog.ts";
-import { LIMIT, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, levelOf, program, totalSeconds, type Move, type ProgramId, type Workout } from "../lib/workout.ts";
+import { LIMIT, PUSH, TIRE, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, levelOf, program, totalSeconds, type Move, type ProgramId, type Workout } from "../lib/workout.ts";
 import { dictate, recognition } from "../lib/dictate.ts";
 import { analyzerUrl, openLinkOptions } from "../../../shared/handoff.ts";
 import { BOT, platform } from "../lib/telegram.ts";
@@ -133,6 +133,12 @@ export function WorkoutSetup({ store, initial, title, note, fromLink, saved, coa
       </div>
 
       <section className="group">
+        <h3>{t("harder.title")}</h3>
+        <div className="chips">{(["push", "tire"] as const).map(k => <button key={k} className={"chip" + (w[k] ? " chip--on" : "")} aria-pressed={!!w[k]} onClick={() => change({ [k]: w[k] ? undefined : true })}>{t(("harder." + k) as StringKey)}</button>)}</div>
+        {(["push", "tire"] as const).filter(k => w[k]).map(k => <p key={k} className="hint">{t(("harder." + k + ".hint") as StringKey)}</p>)}
+      </section>
+
+      <section className="group">
         <h3>{t("train.combos")}</h3>
         {w.combos.length > 0 ? (
           <div className="list">
@@ -244,9 +250,9 @@ export function Run({ workout, style, southpaw, onFinish }: { workout: Workout; 
   return (
     <div className={"run run--" + (phase?.kind ?? "over")}>
       <p className="run__round">{t("run.round", { n: phase?.round ?? workout.rounds, of: workout.rounds })}</p>
-      <p className="run__phase">{t(held ? "run.paused" : ("run." + (phase?.kind === "rest" ? "rest" : phase?.kind === "work" ? "work" : phase ? "prepare" : "over")) as StringKey)}</p>
+      <p className="run__phase">{t(held ? "run.paused" : ("run." + (phase?.kind === "rest" ? "rest" : phase?.kind === "tire" ? "tire" : phase?.kind === "work" ? (workout.push && workout.work >= 2 * PUSH && phase.end - time <= PUSH ? "push" : "work") : phase ? "prepare" : "over")) as StringKey)}</p>
       <p className="run__clock" role="timer">{clock(phase ? phase.end - time : 0)}</p>
-      <p className="run__combo">{call ? comboText(call.combo, t, style, southpaw) : " "}</p>
+      <p className="run__combo">{phase?.kind === "tire" ? t(time - phase.start < TIRE / 2 ? "tire.squats" : "tire.hands") : call ? comboText(call.combo, t, style, southpaw) : " "}</p>
       {p?.silent && <p className="hint">{t("run.noVoice")}</p>}
       {!screenOn && <p className="hint">{t("run.screen")}</p>}
       <div className="run__actions">

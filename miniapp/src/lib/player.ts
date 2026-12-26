@@ -2,7 +2,7 @@
 // drift when the page is busy, and pause is suspend(). Words come from one file per language (scripts/voice.mjs).
 import places from "./voices.json" with { type: "json" };
 import type { Language } from "../i18n/strings.ts";
-import { MOVES, WARNING, phases, roundCalls, type Call, type Move, type Phase, type Workout } from "./workout.ts";
+import { MOVES, PUSH, TIRE, WARNING, phases, roundCalls, type Call, type Move, type Phase, type Workout } from "./workout.ts";
 
 export type Style = "names" | "numbers";
 type Places = Record<string, number[]>;
@@ -68,10 +68,12 @@ export class Player {
     while (this.planned < this.phases.length && this.phases[this.planned].start < now + AHEAD) {
       const p = this.phases[this.planned++], last = this.planned === this.phases.length;
       if (p.kind === "prepare") put(p.start + 1, w => this.say("ready", w));
+      if (p.kind === "tire") { put(p.start, w => this.bell(w, 1)); put(p.start + .55, w => this.say("squats", w)); put(p.start + TIRE / 2, w => this.say("fastHands", w)); }
       if (p.kind === "rest") put(p.start + 1, w => this.say("rest", w));
       if (p.kind === "work") {
         put(p.start, w => this.bell(w, 1));
         put(p.start + .55, w => this.say("work", w));
+        if (this.workout.push && this.workout.work >= 2 * PUSH) put(p.end - PUSH, w => this.say("push", w));
         put(p.end - WARNING, w => this.say("ten", w));
         put(p.end, w => this.bell(w, 3));
         if (last) put(p.end + 1.2, w => this.say("done", w));

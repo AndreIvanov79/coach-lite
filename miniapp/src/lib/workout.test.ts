@@ -20,6 +20,9 @@ test("phases: get ready, rounds with rest between them, no rest at the end", () 
   const w = { ...program("timer"), rounds: 3, work: 60, rest: 30 };
   assert.deepEqual(phases(w).map(p => p.kind), ["prepare", "work", "rest", "work", "rest", "work"]);
   assert.equal(totalSeconds(w), 10 + 180 + 60);
+  const hard = { ...w, push: true, tire: true };
+  assert.deepEqual(phases(hard).map(p => p.kind), ["prepare", "tire", "work", "rest", "work", "rest", "work"]); assert.deepEqual(decodeWorkout(encodeWorkout(hard)), hard);
+  assert.deepEqual(doneBy(hard, 70), { rounds: 0, seconds: 0 });
   assert.deepEqual(doneBy(w, 5), { rounds: 0, seconds: 0 });
   assert.deepEqual(doneBy(w, 100 + 15), { rounds: 1, seconds: 75 });
   assert.deepEqual(doneBy(w, 250), { rounds: 3, seconds: 180 });
@@ -38,6 +41,10 @@ test("calls: inside the round, one at a time, no repeats in a row, quiet for the
       if (i) { assert.ok(c.at >= calls[i - 1].until + 1); if (roundCombos(w, p.round).length > 1) assert.notEqual(c.combo, calls[i - 1].combo); }
     });
   }
+  // The push: more calls in the last 30 seconds, short ones, and its own word is not covered.
+  const w = { ...program("bag"), push: true, pace: "medium" as const, grow: undefined }, p = phases(w)[1]; let last = 0, before = 0;
+  for (let n = 0; n < 50; n++) for (const c of roundCalls(w, p, spoken)) { const at = p.end - 30; assert.ok(c.at + spoken(c.combo) <= at || c.at >= at + 1.5); if (c.at >= at) last++; else if (c.at >= at - 30) before++; }
+  assert.ok(last > before, `${last} > ${before}`);
   const one = { ...program("jab"), combos: ["1"], grow: undefined };
   assert.ok(roundCalls(one, phases(one)[1], spoken).length > 5, "a single combination repeats");
 });
@@ -66,7 +73,7 @@ test("a southpaw hears the other hand; every word is recorded in every language"
   assert.equal(word("3", "numbers", true), "n3"); assert.equal(word("s", "numbers", false), "slip");
   for (const [lang, places] of Object.entries(voices as Record<string, Record<string, number[]>>)) {
     for (const m of "123456abhisdo") for (const style of ["names", "numbers"] as const) for (const south of [false, true]) assert.ok(places[word(m as "1", style, south)]?.[1] > .1, lang + " " + m);
-    for (const id of ["ready", "work", "rest", "ten", "done"]) assert.ok(places[id]?.[1] > .1, lang + " " + id);
+    for (const id of ["ready", "work", "rest", "ten", "done", "push", "squats", "fastHands"]) assert.ok(places[id]?.[1] > .1, lang + " " + id);
   }
 });
 test("finished workouts: added up by calendar week, old ones give way when the key is full", async () => {
