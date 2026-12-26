@@ -226,5 +226,11 @@ export const en: Record<StringKey, string> = {
   "find.stamina.advanced": "For endurance: a push at the end of each round and a tiring minute before the first. Rest stays full.",
   "find.stamina.professional": "For endurance: a push at the end of each round, a tiring minute before the first and 40 seconds of rest.",
   "level.amateur.hint": "Straights to head and body, lead hook, rear uppercut, defense. Up to 3 punches in a combination.",
-  "level.advanced.hint": "Lead uppercut and hook to the body too. Up to 5 moves."
+  "level.advanced.hint": "Lead uppercut and hook to the body too. Up to 5 moves.",
+  "move.leftStep": "step left",
+  "move.rightStep": "step right",
+  "move.pivot": "pivot",
+  "program.answer": "Defense and answer: basics",
+  "program.feet": "Step and punch",
+  "program.angle": "Angles and pivots"
 };

@@ -226,5 +226,11 @@ export const ro: Record<StringKey, string> = {
   "find.stamina.advanced": "Pentru rezistență: accelerare la finalul fiecărei runde și un minut de oboseală înainte de prima. Pauza rămâne întreagă.",
   "find.stamina.professional": "Pentru rezistență: accelerare la finalul fiecărei runde, un minut de oboseală înainte de prima și pauză de 40 de secunde.",
   "level.amateur.hint": "Directe la cap și corp, croșeu din față, upercut din spate, apărare. Până la 3 lovituri într-o combinație.",
-  "level.advanced.hint": "Se adaugă upercutul din față și croșeul la corp. Până la 5 mișcări."
+  "level.advanced.hint": "Se adaugă upercutul din față și croșeul la corp. Până la 5 mișcări.",
+  "move.leftStep": "pas stânga",
+  "move.rightStep": "pas dreapta",
+  "move.pivot": "pivot",
+  "program.answer": "Apărare – răspuns: baza",
+  "program.feet": "Pas și lovitură",
+  "program.angle": "Unghi și pivot"
 };

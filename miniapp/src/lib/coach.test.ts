@@ -16,7 +16,7 @@ test("the check catches what a model may get wrong", () => {
   const has = (part: object, re: RegExp) => assert.match(check({ ...w, ...part }, wish).join("\n"), re);
   has({ combos: ["1", "2", "s2", "12", "125", "1s2"] }, /"125" uses 5/); has({ combos: ["1", "s2", "12", "12s12"] }, /too long/); has({ combos: ["1", "s2", "12", "1212"] }, /more than 3 punches/);
   has({ rest: 40 }, /only for the professional/); has({ tire: true }, /exhaustion/); assert.ok(!check({ ...w, rest: 40 }, { ...wish, level: "professional" }).some(x => /Rest/.test(x))); has({ rounds: 10 }, /only 20 are available/);
-  has({ rounds: 2 }, /lasts only/); has({ combos: ["1", "2", "11", "12", "112", "121"] }, /goal "defense"/); has({ combos: ["1", "s", "s2", "12"] }, /no punch/);
+  has({ rounds: 2 }, /lasts only/); has({ combos: ["1", "2", "11", "12", "112", "121"] }, /goal "defense"/); has({ combos: ["1", "s", "s2", "12"] }, /no punch/); has({ combos: ["1", "s2", "12", "12s"] }, /always answer/);
   has({ combos: ["1s2", "o12", "121", "1", "2", "s2"] }, /simple to complex/); has({ combos: "12" }, /Not a valid workout/); has({ work: 180 }, /longer than 120/); has({ combos: ["1", "1", "s2", "o2"] }, /twice/);
 });
 test("programs keep to their level; drills are within an amateur's reach", () => {

@@ -18,6 +18,11 @@ test("the hand after the punch, overhand, commas between whole combinations", ()
   same("джеб в корпус и правый через руку", { combos: ["a4"] });
   same("Give me 5 rounds, 2 minutes each, 30 second rest, one two, one two three, slip two three two", { rounds: 5, work: 120, rest: 30, combos: ["12", "123", "s232"] });
 });
+test("steps and pivots", () => {
+  same("джеб, шаг влево, кросс, затем джеб кросс разворот", { combos: ["1l2", "12p"] }); same("шаг вправо левый хук", { combos: ["r3"] }); same("вправо джеб", { combos: ["r1"] });
+  same("jab step left cross then left hook pivot", { combos: ["1l2", "3p"] }); same("jeb pas dreapta cros", { combos: ["1r2"] }); same("шаг назад джеб", { combos: ["o1"] });
+  same("шаг влево джеб", { combos: ["r1"] }, true);
+});
 test("English", () => {
   same("4 rounds of 3 minutes, 1 minute rest. Jab, cross, left hook. Then double jab, right hand", { rounds: 4, work: 180, rest: 60, combos: ["123", "112"] });
   same("jab to the body cross next one two three", { combos: ["a2", "123"] });

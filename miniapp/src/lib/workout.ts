@@ -4,7 +4,7 @@
 /** Lead/rear, not left/right: a southpaw hears the other hand. One character each, as in the link. */
 export const MOVES = {
   "1": "jab", "2": "cross", "3": "leadHook", "4": "rearHook", "5": "leadUppercut", "6": "rearUppercut",
-  a: "jabBody", b: "crossBody", h: "leadHookBody", i: "rearHookBody", s: "slip", d: "duck", o: "stepBack"
+  a: "jabBody", b: "crossBody", h: "leadHookBody", i: "rearHookBody", s: "slip", d: "duck", o: "stepBack", l: "leadStep", r: "rearStep", p: "pivot"
 } as const;
 export type Move = keyof typeof MOVES;
 export const MOVE_KEYS = Object.keys(MOVES) as Move[];
@@ -47,8 +47,11 @@ export const PROGRAMS = {
   jab: { level: "amateur", rounds: 5, work: 120, rest: 60, pace: "medium", combos: ["1", "11", "1a", "s1", "1o1", "11a", "1s1", "d1a"], grow: true },
   straight: { level: "amateur", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["12", "21", "o12", "112", "121", "212"], grow: true },
   bent: { level: "amateur", rounds: 5, work: 120, rest: 60, pace: "slow", combos: ["3", "13", "23", "123", "6", "16", "126", "63"], grow: true },
-  defense: { level: "advanced", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["s2", "o12", "1s2", "d3", "12o2", "12d32", "1s23", "1s212"], grow: true },
+  answer: { level: "amateur", rounds: 5, work: 120, rest: 60, pace: "slow", combos: ["o1", "s2", "d1", "d2", "1o1", "1s2", "1d2", "12o1"], grow: true },
+  feet: { level: "amateur", rounds: 5, work: 120, rest: 60, pace: "slow", combos: ["l1", "r1", "1l", "1r", "1l1", "l12", "12r", "12l1"], grow: true },
+  defense: { level: "advanced", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["o1", "d2", "sh", "s6", "1o12", "12d2", "1s23", "12sh3"], grow: true },
   hook: { level: "advanced", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["3", "13", "23", "123", "1132", "d32", "1h3", "12312"], grow: true },
+  angle: { level: "advanced", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["3p", "1p", "p12", "12p", "1p2", "12l3", "123p", "12p23"], grow: true },
   body: { level: "advanced", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["a", "a2", "1b", "a12", "12b", "2h", "1b3", "12h3"], grow: true },
   uppercut: { level: "advanced", rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["6", "16", "63", "126", "d63", "253", "1263", "56312"], grow: true },
   bag: { level: "professional", rounds: 8, work: 180, rest: 60, pace: "fast", combos: ["1123", "12h3", "2323", "1b32", "11263", "h3212", "12d323", "1232h3"], grow: true },

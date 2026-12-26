@@ -26,11 +26,12 @@ const L = "(?<![\\p{L}\\d])", R = "(?![\\p{L}\\d])"; // \b knows only Latin lett
 const fit = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v));
 
 /** One word → what it means. Speech recognition often writes "джип" for "джеб" and glues "1 2 3" into "123". */
-type Token = { move: Move } | { hit: "hook" | "upper" | "straight" } | { side: "left" | "right" | "lead" | "rear" } | "body" | "double" | "pair" | "skip" | null;
+type Token = { move: Move } | { hit: "hook" | "upper" | "straight" } | { side: "left" | "right" | "lead" | "rear" } | { step: "left" | "right" } | "body" | "double" | "pair" | "skip" | null;
 const LEX: [RegExp, Token][] = [
   [/^(джеб|джэб|джеп|джип|jab|jeb)/, { move: "1" }], [/^(кросс?|cross?$|crosul)/, { move: "2" }], [/^(двоечк|двойк)/, "pair"], [/^(двойн|дабл|double|dublu)/, "double"],
   [/^(хук|боков|hook|croseu)/, { hit: "hook" }], [/^(ап+ерко[тд]|upper|upercut)/, { hit: "upper" }], [/^(прям|straight|hand|direct)/, { hit: "straight" }],
   [/^(уклон|slip|eschiv)/, { move: "s" }], [/^(ныр|duck|roll|weave|bob|jos$|cobo[ar])/, { move: "d" }], [/^(назад|отскок|отход|back|inapoi)/, { move: "o" }], [/^(через|оверх|overhand)/, { move: "4" }],
+  [/^(влево|налево|stepleft)/, { step: "left" }], [/^(вправо|направо|stepright)/, { step: "right" }], [/^(развор|разверн|поворот|пивот|pivot)/, { move: "p" }],
   [/^(лев|слева|left|stanga)/, { side: "left" }], [/^(прав|справа|right|dreapta)/, { side: "right" }], [/^(передн|lead|front)/, { side: "lead" }], [/^(задн|дальн|rear)/, { side: "rear" }],
   [/^(корпус|печен|живот|туловищ|body|liver|corp|ficat)/, "body"],
   [/^(и|в|по|на|с|из|удар|рук|шаг|голов|раз$|the|a|an|to|at|and|with|hand|step|round|rund|раунд|сдела|дай|мне|кажд|each|give|me|punch|head|please|la|de|si|cu|pas|lovitur|cap|потом|combo)[а-яa-z]{0,3}$/, "skip"]
@@ -39,6 +40,8 @@ const read = (w: string): Token => LEX.find(([r]) => r.test(w))?.[1] ?? null;
 
 function combo(text: string, southpaw: boolean, unknown: string[]): string {
   // English homophones, only among numbers: "one to three" is 1-2-3, but "jab to the body" is not.
+  // "Step left" is one move, not a step and a left hand.
+  text = text.replace(/(?<!\p{L})(?:шаг\p{L}*|step|pas) (?:to the |to |la )?(?:влево|налево|left|stanga)(?!\p{L})/gu, "stepleft").replace(/(?<!\p{L})(?:шаг\p{L}*|step|pas) (?:to the |to |la )?(?:вправо|направо|right|dreapta)(?!\p{L})/gu, "stepright");
   let words = text.split(/[^\p{L}\d]+/u).filter(Boolean);
   const numeric = (w?: string) => !!w && (/^[1-6]+$/.test(w) || NUM[w] <= 6 && w !== "o" && w !== "un");
   words = words.map((w, i) => (w === "to" || w === "too" || w === "for") && (numeric(words[i - 1]) || i === 0) && (numeric(words[i + 1]) || i === words.length - 1) && words.length > 1 ? (w === "for" ? "4" : "2") : w);
@@ -59,6 +62,7 @@ function combo(text: string, southpaw: boolean, unknown: string[]): string {
       if (low) out[out.length - 1] = low; else if (!last) unknown.push(w);
       return;
     }
+    if ("step" in k) { put(k.step === lead ? "l" : "r"); return; }
     if ("side" in k) { if (sided) sided = false; else side = hand(k.side); return; }
     if ("move" in k) { put(k.move); return; }
     // The hand may come after the punch: "хук слева", "croșeu stânga".

@@ -6,7 +6,7 @@ import { NUM } from "./dictate.ts";
 const B = "(?<![\\p{L}\\d])";
 const WORDS: Record<Goal, string> = {
   jab: "джеб|jab|jeb", straight: "прямы|прямой|кросс|двойк|straight|cross|direct", defense: "защит|уклон|ныр|пропуска|defen|slip|duck|dodg|apara|eschiv",
-  hook: "хук|боков|hook|croseu|crosee", body: "корпус|печен|живот|body|liver|corp|ficat|abdomen", uppercut: "ап+еркот|upper|upercut", footwork: "ног|передвиж|перемещ|шаг|челнок|foot|feet|legs|steps?|movement|picio|deplas|pasi|pasul"
+  hook: "хук|боков|hook|croseu|crosee", body: "корпус|печен|живот|body|liver|corp|ficat|abdomen", uppercut: "ап+еркот|upper|upercut", footwork: "ног|передвиж|перемещ|шаг|челнок|foot|feet|legs|steps?|movement|picio|deplas|pasi|pasul|угол|углы|углам|развор|angle|pivot|unghi"
 };
 const LEVEL: Record<Level, string> = { amateur: "нович|начина|любител|beginner|amateur|novice|incepator|amator", advanced: "продвинут|средн|advanced|intermediate|avansat|mediu", professional: "профес|профи|соревн|professional|pro(?![\\p{L}])|compet|profesionist" };
 const NO = "(?:без|не надо|не хочу|не нужн[а-я]*|кроме|no|not|without|except|don't want|fara|nu vreau)";

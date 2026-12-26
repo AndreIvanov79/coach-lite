@@ -57,6 +57,10 @@ test("our programs: valid, no combination twice, simple before complex", () => {
   assert.ok(program("first").combos.every(c => /^[12o]+$/.test(c))); assert.ok(program("straight").combos.every(c => /^[12o]+$/.test(c)));
   assert.ok(MOVE_KEYS.every(m => ids.some(id => program(id).combos.some(c => c.includes(m))) || m === "4" || m === "i"));
 });
+test("after a slip or a duck there is always an answer; steps and pivots mirror for a southpaw", () => {
+  for (const id of ids) for (const c of program(id).combos) assert.doesNotMatch(c, /[sd][olrp]*$/, id + " " + c);
+  assert.equal(word("l", "names", false), "leftStep"); assert.equal(word("l", "names", true), "rightStep"); assert.equal(word("p", "numbers", true), "pivot");
+});
 test("grow: each round adds the next combinations, the last one has all of them", () => {
   for (const id of ids) {
     const w = program(id); if (!w.grow) continue;
@@ -72,7 +76,7 @@ test("a southpaw hears the other hand; every word is recorded in every language"
   assert.equal(word("3", "names", false), "leftHook"); assert.equal(word("3", "names", true), "rightHook"); assert.equal(word("6", "names", true), "leftUppercut");
   assert.equal(word("3", "numbers", true), "n3"); assert.equal(word("s", "numbers", false), "slip");
   for (const [lang, places] of Object.entries(voices as Record<string, Record<string, number[]>>)) {
-    for (const m of "123456abhisdo") for (const style of ["names", "numbers"] as const) for (const south of [false, true]) assert.ok(places[word(m as "1", style, south)]?.[1] > .1, lang + " " + m);
+    for (const m of "123456abhisdolrp") for (const style of ["names", "numbers"] as const) for (const south of [false, true]) assert.ok(places[word(m as "1", style, south)]?.[1] > .1, lang + " " + m);
     for (const id of ["ready", "work", "rest", "ten", "done", "push", "fastHands", "fastUppercuts"]) assert.ok(places[id]?.[1] > .1, lang + " " + id);
   }
 });

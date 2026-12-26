@@ -12,14 +12,14 @@ export type Level = (typeof LEVELS)[number];
  * of its early stages: sound mechanics first and times that suit the boxer.
  */
 export const RULES: Record<Level, { moves: string; length: number; punches: number; work: number; rest: number }> = {
-  amateur: { moves: "1236abosd", length: 4, punches: 3, work: 120, rest: 60 },
-  advanced: { moves: "12356abhosd", length: 5, punches: 5, work: 120, rest: 60 },
-  professional: { moves: "123456abhiosd", length: 8, punches: 8, work: 180, rest: 60 }
+  amateur: { moves: "1236abosdlr", length: 4, punches: 3, work: 120, rest: 60 },
+  advanced: { moves: "12356abhosdlrp", length: 5, punches: 5, work: 120, rest: 60 },
+  professional: { moves: "123456abhiosdlrp", length: 8, punches: 8, work: 180, rest: 60 }
 };
 export const GOALS = ["jab", "straight", "defense", "hook", "body", "uppercut", "footwork"] as const;
 export type Goal = (typeof GOALS)[number];
-const HITS: Record<Goal, RegExp> = { jab: /^(?:[1aosd])+$/, straight: /2/, defense: /[sdo]/, hook: /[34]/, body: /[abhi]/, uppercut: /[56]/, footwork: /o/ };
-const punches = (c: string) => c.replace(/[sdo]/g, "").length;
+const HITS: Record<Goal, RegExp> = { jab: /^(?:[1aosdlrp])+$/, straight: /2/, defense: /[sdo]/, hook: /[34]/, body: /[abhi]/, uppercut: /[56]/, footwork: /[olrp]/ };
+const punches = (c: string) => c.replace(/[sdolrp]/g, "").length;
 export const MINUTES = [5, 60] as const;
 
 export type Wish = { level: Level; minutes: number; goals: Goal[] };
@@ -46,7 +46,8 @@ export function check(raw: unknown, wish: Wish): string[] {
     if (punches(c) > r.punches) bad.push(`"${c}" has more than ${r.punches} punches.`);
     const extra = [...c].filter(m => !r.moves.includes(m));
     if (extra.length) bad.push(`"${c}" uses ${[...new Set(extra)].join(", ")}, not taught at this level.`);
-    if (/^[sdo]+$/.test(c)) bad.push(`"${c}" has no punch: a defense must lead to a punch.`);
+    if (/^[sdolrp]+$/.test(c)) bad.push(`"${c}" has no punch.`);
+    else if (/[sd][olrp]*$/.test(c)) bad.push(`"${c}" ends with a slip or a duck: always answer it with a punch.`);
     if (/(.)\1\1\1/.test(c)) bad.push(`"${c}" repeats one move more than three times.`);
   }
   const half = Math.floor(w.combos.length / 2), mean = (l: string[]) => l.reduce((n, c) => n + c.length, 0) / Math.max(1, l.length);
@@ -55,7 +56,7 @@ export function check(raw: unknown, wish: Wish): string[] {
   return bad;
 }
 
-const MORE = ["11o", "1o2", "o11", "12o3", "o123", "o1", "o2", "2", "21", "1b", "a1", "s3", "d6", "s6", "162", "116", "1s3", "1d3", "s2", "o2", "d2", "1s2", "2s2", "1d2", "2o1", "12s", "3", "13", "23", "d3", "s3", "32", "6", "16", "26", "63", "52", "5", "h3", "1h", "26", "1163", "2563", "12s23", "d3212", "1a2h3", "1236", "12652", "1bh32", "12o123", "1s2d32", "12i", "124", "1265312"];
+const MORE = ["11o", "1o2", "o11", "12o3", "o123", "o1", "o2", "2", "21", "1b", "a1", "s3", "d6", "s6", "162", "116", "1s3", "1d3", "s2", "o2", "d2", "1s2", "2s2", "1d2", "2o1", "l2", "r2", "2l", "1r1", "l123", "12r12", "1p12", "23p", "32p", "sh3", "d23", "s63", "1sh", "1s6", "3", "13", "23", "d3", "s3", "32", "6", "16", "26", "63", "52", "5", "h3", "1h", "26", "1163", "2563", "12s23", "d3212", "1a2h3", "1236", "12652", "1bh32", "12o123", "1s2d32", "12i", "124", "1265312"];
 const BANK = [...new Set([...Object.values(PROGRAMS).flatMap(p => p.combos as readonly string[]), ...MORE])];
 /** How many rounds of this length fit into the time. */
 export function roundsFor(minutes: number, work: number, rest: number, tire = false): number {
