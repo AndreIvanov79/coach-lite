@@ -309,6 +309,44 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   console.log("workout: programs, own combinations, voice, pause, log, links to a chat and back");
 }
 
+// Finding a workout: by rules here, with the agent when Telegram serves the app; drills under a boxing analysis.
+{
+  const p = await phone();
+  await p.goto(base + "?mock&lang=ru&user=11&startapp=" + await boxing("d4444444-4444-4444-8444-444444444444", 5, [18, -0.52, 158]));
+  await p.click("role=radio[name='Русский']"); await p.click("button:has-text('Принимаю')"); await p.click(".mode-card >> text=Self-training");
+  await p.waitForSelector("b:text('Рука у лица')");
+  await p.locator("text=Что с этим делать").scrollIntoViewIfNeeded(); await shot(p, "19-drill");
+  await p.click("button:has-text('Тренировка на это')");
+  await p.waitForSelector("h1:text('Рука у лица')"); await p.waitForSelector("text=Проверяйте себя в зеркале"); await p.waitForSelector("text=4 × 1:30 · отдых 0:50");
+  await p.evaluate(() => window.__tg.back()); await p.waitForSelector("h1:text('Получен разбор')"); await p.evaluate(() => window.__tg.back());
+  await p.click("button.train-card"); await p.click("button.train-card:has-text('Подобрать')");
+  assert.equal(await p.locator("button.chip:has-text('Хуки')").count(), 0, "no hooks for a beginner");
+  assert.equal(await p.locator("textarea").count(), 0, "no free text without the agent");
+  await p.click("role=radio[name='Средний']"); await p.click("button.chip:has-text('Хуки')"); await shot(p, "20-find");
+  await p.click("button:text-is('Подобрать')");
+  await p.waitForSelector("h1:text('Подобранная тренировка')"); assert.equal(await p.locator(".combo").count(), 8);
+  assert.ok(await p.locator(".combo:has-text('хук')").count() >= 2);
+  await p.evaluate(() => window.__tg.back()); await p.waitForSelector("h1:text('Подобрать тренировку')");
+  await p.context().close();
+
+  const c = await phone(), host = "https://app1.tgcloud.ai/";
+  await c.context().route(host + "**", async r => { const f = path.join(dist, new URL(r.request().url()).pathname.replace(/\/$/, "/index.html")); await r.fulfill({ status: 200, contentType: types[path.extname(f)] ?? "application/octet-stream", body: await fs.readFile(f) }); });
+  await c.addInitScript(() => { window.__asked = []; window.Telegram.WebApp.Serverless = { call(name, input, cb) { window.__asked.push([name, input]); setTimeout(() => window.__asked.length === 1
+    ? cb(null, { by: "model", title: "Ноги в третьем раунде", why: "Учит отходить и отвечать.", workout: { rounds: 6, work: 120, rest: 60, pace: "slow", grow: true, combos: ["1", "o1", "o2", "12", "o12", "1o1"] } })
+    : cb({ type: "ENDPOINT_ERROR", parameters: { code: "LIMIT" } }), 50); } }; });
+  await c.goto(host + "?mock&lang=ru&user=12");
+  await c.click("role=radio[name='Русский']"); await c.click("button:has-text('Принимаю')"); await c.click(".mode-card >> text=Self-training");
+  await c.click("button.train-card"); await c.click("button.train-card:has-text('Подобрать')");
+  await c.fill("textarea", "устаю в третьем раунде"); await shot(c, "21-agent");
+  await c.click("button:text-is('Подобрать')");
+  await c.waitForSelector("h1:text('Ноги в третьем раунде')"); await c.waitForSelector("text=Учит отходить и отвечать."); await shot(c, "22-agent-result");
+  assert.deepEqual(await c.evaluate(() => window.__asked[0]), ["compose", { level: "novice", minutes: 20, goals: [], text: "устаю в третьем раунде", lang: "ru" }]);
+  await c.evaluate(() => window.__tg.back()); await c.click("button:text-is('Подобрать')");
+  await c.waitForSelector("text=На сегодня запросы к модели закончились"); assert.ok(await c.locator(".combo").count() >= 4);
+  await c.context().close();
+  console.log("finding a workout: rules, agent, limit; drills for faults");
+}
+
 assert.deepEqual(errors, [], "no page errors");
 await browser.close(); server.close();
 console.log("Mini App: all checks passed. Screenshots in " + path.relative(process.cwd(), out));

@@ -34,6 +34,19 @@ npm run dictionary     # rebuild shared/dictionary.json (names, units, tones) fr
 Publishing: `deploy/github-pages.yml` (copy to `.github/workflows/pages.yml`) builds and publishes
 `miniapp/dist` on GitHub Pages; that URL is the bot's Main Mini App in BotFather.
 
+## Finding a workout and the agent
+
+`lib/coach.ts` holds the coach's rules: levels, allowed moves, a check of any workout, a choice by rules (no model), and
+drills for the analyzer's findings. The same file, as JavaScript (`npm run cloud`), runs in Telegram Serverless (`tgcloud/`):
+`endpoints/compose.js` → `lib/agent.js` asks Claude Haiku 5.5, code checks the answer, mistakes go back once, and if that
+fails the rules choose. Limits: 10 requests a day per person, 300 in all. Telegram's endpoints answer only a Mini App that
+Telegram serves itself, so `tgcloud.jsonc` publishes `miniapp/dist` there; on GitHub Pages the app works without the agent.
+
+First time: BotFather → bot → Serverless → CLI Access; `npx tgcloud login`; `cp secrets.example.js tgcloud/lib/secrets.js`
+and put the Anthropic key there (git ignores the file). Then `npm run cloud:push`; put the printed address into
+BotFather → Main Mini App. Try without the app:
+`npx tgcloud run endpoints/compose '{ level: "novice", minutes: 20, goals: [] }' --ctx '{ initData: { user: { id: 1 } } }'`.
+
 ## Programs
 
 The programs in `miniapp/src/lib/workout.ts` are ours; no page's list is copied. The rules they follow came from reading:

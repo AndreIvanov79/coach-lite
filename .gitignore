@@ -4,3 +4,4 @@ artifacts/
 .tgcloud/
 .env
 *.log
+tgcloud/lib/secrets.js

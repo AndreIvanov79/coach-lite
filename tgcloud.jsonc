@@ -1,0 +1,4 @@
+{
+  // The Mini App is served by Telegram next to its endpoints: Serverless.call works only from there.
+  "static": { "source": "miniapp/dist", "immutable": ["/assets/*"] }
+}

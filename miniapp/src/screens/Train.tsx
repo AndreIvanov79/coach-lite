@@ -4,7 +4,7 @@ import type { Store } from "../lib/cloud.ts";
 import { Player, word, type Style } from "../lib/player.ts";
 import { backButton, confirmDialog, guardClosing, haptic, openExternal, shareToChat, workoutLink } from "../lib/telegram.ts";
 import { removeWorkout, saveWorkout, week, type Saved, type Session } from "../lib/trainlog.ts";
-import { LIMIT, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, program, totalSeconds, type Move, type ProgramId, type Workout } from "../lib/workout.ts";
+import { LIMIT, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, levelOf, program, totalSeconds, type Move, type ProgramId, type Workout } from "../lib/workout.ts";
 import { dictate, recognition } from "../lib/dictate.ts";
 import { analyzerUrl, openLinkOptions } from "../../../shared/handoff.ts";
 import { BOT, platform } from "../lib/telegram.ts";
@@ -21,11 +21,11 @@ function readPref(): Pref { try { const o = JSON.parse(localStorage.getItem(PREF
 function writePref(p: Pref) { try { localStorage.setItem(PREF, JSON.stringify(p)); } catch { /* private mode */ } }
 
 /** Programs, the person's own workouts and a new one. */
-export function Train({ saved, sessions, onPick }: { saved: Saved[]; sessions: Session[]; onPick: (w: Workout, title: string | null) => void }) {
+export function Train({ saved, sessions, onFind, onPick }: { onFind: () => void; saved: Saved[]; sessions: Session[]; onPick: (w: Workout, title: string | null) => void }) {
   const t = useT(), now = week(sessions);
-  const row = (key: string, title: string, w: Workout) => (
+  const row = (key: string, title: string, w: Workout, level: string | null = null) => (
     <button key={key} className="row" onClick={() => onPick(w, title)}>
-      <span className="item__body"><span className="row__title">{title}</span><span className="hint item__meta">{plan(w, t)}</span></span>
+      <span className="item__body"><span className="row__title">{title}</span><span className="hint item__meta">{level ? t(("level." + level) as StringKey) + " · " : ""}{plan(w, t)}</span></span>
       <span className="row__chevron" aria-hidden="true">›</span>
     </button>
   );
@@ -33,9 +33,13 @@ export function Train({ saved, sessions, onPick }: { saved: Saved[]; sessions: S
     <div className="screen">
       <h1>{t("train.title")}</h1>
       {now.count > 0 && <p className="hint">{t("train.week", { n: now.count, m: now.minutes })}</p>}
+      <button className="mode-card train-card" onClick={onFind}>
+        <span className="mode-card__icon" aria-hidden="true">🎯</span>
+        <span className="mode-card__text"><span className="mode-card__title">{t("find.title")}</span><span className="hint">{t("find.hint")}</span></span>
+      </button>
       {saved.length > 0 && <section className="group"><h3>{t("train.mine")}</h3><div className="list">{saved.map(s => row("s" + s.name, s.name, s.w))}</div></section>}
       <section className="group"><h3>{t("train.programs")}</h3>
-        <div className="list">{(Object.keys(PROGRAMS) as ProgramId[]).map(id => row(id, t(("program." + id) as StringKey), program(id)))}</div>
+        <div className="list">{(Object.keys(PROGRAMS) as ProgramId[]).map(id => row(id, t(("program." + id) as StringKey), program(id), levelOf(id)))}</div>
       </section>
       <div className="spacer" />
       <button className="button button--wide sticky" onClick={() => onPick({ ...program("timer"), combos: [] }, null)}>{t("train.new")}</button>
@@ -90,8 +94,8 @@ function Dictation({ southpaw, onApply }: { southpaw: boolean; onApply: (d: Retu
 }
 
 /** One workout: change anything, start it, save it, send it to a student or a friend. */
-export function WorkoutSetup({ store, initial, title, fromLink, saved, coach, onSaved, onStart, onHome }: {
-  store: Store; initial: Workout | null; title: string | null; fromLink: boolean; saved: Saved[]; coach: boolean;
+export function WorkoutSetup({ store, initial, title, note, fromLink, saved, coach, onSaved, onStart, onHome }: {
+  store: Store; initial: Workout | null; title: string | null; note?: string; fromLink: boolean; saved: Saved[]; coach: boolean;
   onSaved: (s: Saved[]) => void; onStart: (w: Workout, style: Style, southpaw: boolean) => void; onHome: () => void;
 }) {
   const t = useT();
@@ -117,6 +121,7 @@ export function WorkoutSetup({ store, initial, title, fromLink, saved, coach, on
     <div className="screen">
       <h1>{fromLink ? t("train.fromLink") : title ?? t("train.new")}</h1>
       <p className="hint">{plan(w, t)}</p>
+      {note && <div className="card"><p>{note}</p></div>}
       <Dictation southpaw={pref.southpaw} onApply={d => {
         const { combos, unknown: _, ...settings } = d;
         change({ ...settings, combos: [...new Set([...w.combos, ...combos])].slice(0, LIMIT.combos) });

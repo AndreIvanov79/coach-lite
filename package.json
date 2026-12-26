@@ -1,6 +1,6 @@
 {
   "name": "coach-lite",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Coach Desk Lite: Telegram Mini App for coaches with on-device video analysis. See SPEC.md.",
@@ -11,9 +11,11 @@
     "dev": "vite --config miniapp/vite.config.ts",
     "build": "vite build --config miniapp/vite.config.ts",
     "preview": "vite preview --config miniapp/vite.config.ts",
-    "test": "node --experimental-strip-types --test shared/*.test.ts miniapp/src/lib/*.test.ts",
+    "test": "node --experimental-strip-types --test shared/*.test.ts miniapp/src/lib/*.test.ts scripts/*.test.mjs",
     "check": "tsc --noEmit -p . && tsc --noEmit -p miniapp",
     "dictionary": "node scripts/dictionary.mjs",
+    "cloud": "node scripts/cloud.mjs",
+    "cloud:push": "npm run build && npm run cloud && tgcloud push",
     "voice": "node scripts/voice.mjs",
     "qa": "node scripts/qa-miniapp.mjs"
   },
@@ -22,6 +24,7 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@tgcloud/cli": "0.3.0",
     "@types/node": "^22.20.5",
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",

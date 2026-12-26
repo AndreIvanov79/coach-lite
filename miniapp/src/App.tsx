@@ -9,6 +9,7 @@ import { backButton, haptic, inTelegram, initTelegram, onThemeChange, startParam
 import { decodeSummary, isSummaryParam, type Summary } from "../../shared/summary.ts";
 import { Consent } from "./screens/Consent.tsx";
 import { Detail } from "./screens/Detail.tsx";
+import { Find } from "./screens/Find.tsx";
 import { Home } from "./screens/Home.tsx";
 import { ModeSelect } from "./screens/ModeSelect.tsx";
 import { Outside } from "./screens/Outside.tsx";
@@ -35,7 +36,8 @@ type Screen =
   | { name: "received"; summary: Summary | null }
   | { name: "detail"; id: string }
   | { name: "train" }
-  | { name: "workout"; w: Workout | null; title: string | null; from: "train" | "link" }
+  | { name: "workout"; w: Workout | null; title: string | null; from: "train" | "link"; note?: string; back?: Screen }
+  | { name: "find" }
   | { name: "run"; w: Workout; style: "names" | "numbers"; southpaw: boolean }
   | { name: "done"; w: Workout; rounds: number; seconds: number };
 
@@ -153,7 +155,8 @@ export function App() {
       received: () => setScreen({ name: "home" }),
       detail: () => setScreen({ name: "home" }),
       train: () => setScreen({ name: "home" }),
-      workout: () => setScreen(screen.name === "workout" && screen.from === "train" ? { name: "train" } : { name: "home" }),
+      find: () => setScreen({ name: "train" }),
+      workout: () => setScreen(screen.name !== "workout" || screen.from === "link" ? { name: "home" } : screen.back ?? { name: "train" }),
       done: () => setScreen({ name: "home" }),
       mode: profile.mode ? () => setScreen({ name: "home" }) : undefined
     };
@@ -175,16 +178,18 @@ export function App() {
       case "mode": return <ModeSelect current={profile.mode} onPick={(mode: Mode) => { const next = { ...profile, mode }; void save(next); afterSetup(next); }} />;
       case "sport": return <SportPick />;
       case "settings": return <Settings store={boot.store} profile={profile} sync={sync} onChange={next => void save(next)} />;
-      case "received": return <Received summary={screen.summary} saved={!!screen.summary && !!items?.some(x => x.id === screen.summary!.id)}
+      case "received": return <Received onDrill={(w, title, note) => setScreen({ name: "workout", w, title, note, from: "train", back: screen })} summary={screen.summary} saved={!!screen.summary && !!items?.some(x => x.id === screen.summary!.id)}
         onSave={saveSummary} onOpen={id => setScreen({ name: "detail", id })} onDone={() => setScreen({ name: "home" })} />;
-      case "train": return <Train saved={saved} sessions={sessions} onPick={(w, title) => setScreen({ name: "workout", w, title, from: "train" })} />;
-      case "workout": return <WorkoutSetup store={boot.store} initial={screen.w} title={screen.title} fromLink={screen.from === "link"} saved={saved} coach={profile.mode === "coach"} onSaved={setSaved}
+      case "find": return <Find onFound={f => setScreen({ name: "workout", w: f.w, title: f.title || translate(lang, "find.result"), from: "train", back: { name: "find" },
+        note: [f.why, f.note ? translate(lang, f.note === "limit" ? "find.limit" : "find.rules") : ""].filter(Boolean).join(" ") || undefined })} />;
+      case "train": return <Train onFind={() => setScreen({ name: "find" })} saved={saved} sessions={sessions} onPick={(w, title) => setScreen({ name: "workout", w, title, from: "train" })} />;
+      case "workout": return <WorkoutSetup store={boot.store} initial={screen.w} title={screen.title} note={screen.note} fromLink={screen.from === "link"} saved={saved} coach={profile.mode === "coach"} onSaved={setSaved}
         onStart={(w, style, southpaw) => setScreen({ name: "run", w, style, southpaw })} onHome={() => setScreen({ name: "home" })} />;
       case "run": return <Run workout={screen.w} style={screen.style} southpaw={screen.southpaw} onFinish={at => finish(screen.w, at)} />;
       case "done": return <Done workout={screen.w} rounds={screen.rounds} seconds={screen.seconds} onHome={() => setScreen({ name: "home" })} />;
       case "detail": {
         const summary = items?.find(x => x.id === screen.id);
-        if (summary) return <Detail summary={summary} items={items!} onDelete={id => void deleteSummary(id)} />;
+        if (summary) return <Detail onDrill={(w, title, note) => setScreen({ name: "workout", w, title, note, from: "train", back: screen })} summary={summary} items={items!} onDelete={id => void deleteSummary(id)} />;
       }
       // falls through: the analysis was deleted on another device
       default: return <Home mode={profile.mode ?? "self"} items={items} sessions={sessions} onTrain={() => setScreen({ name: "train" })} onNewAnalysis={() => setScreen({ name: "sport" })} onOpen={id => setScreen({ name: "detail", id })} />;
