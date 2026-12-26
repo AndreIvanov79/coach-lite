@@ -68,7 +68,7 @@ export class Player {
     while (this.planned < this.phases.length && this.phases[this.planned].start < now + AHEAD) {
       const p = this.phases[this.planned++], last = this.planned === this.phases.length;
       if (p.kind === "prepare") put(p.start + 1, w => this.say("ready", w));
-      if (p.kind === "tire") { put(p.start, w => this.bell(w, 1)); put(p.start + .55, w => this.say("squats", w)); put(p.start + TIRE / 2, w => this.say("fastHands", w)); }
+      if (p.kind === "tire") { put(p.start, w => this.bell(w, 1)); put(p.start + .55, w => this.say("fastHands", w)); put(p.start + TIRE / 2, w => this.say("fastUppercuts", w)); }
       if (p.kind === "rest") put(p.start + 1, w => this.say("rest", w));
       if (p.kind === "work") {
         put(p.start, w => this.bell(w, 1));

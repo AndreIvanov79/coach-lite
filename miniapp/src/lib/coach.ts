@@ -63,7 +63,7 @@ export function roundsFor(minutes: number, work: number, rest: number, tire = fa
 }
 /** A workout for the wish without any model: most combinations work on the goals, the rest is the base; simple ones first. */
 /** What the words of a wish add to the buttons (wish.ts). */
-export type Tweaks = { avoid?: Goal[]; rest?: number; push?: boolean; tire?: boolean; stamina?: boolean; pace?: Workout["pace"] };
+export type Tweaks = { avoid?: Goal[]; rest?: number; push?: boolean; tire?: boolean; stamina?: boolean; /** Minutes added, so there are more rounds. */ more?: boolean; pace?: Workout["pace"] };
 export function compose(wish: Wish, random: () => number = Math.random, tweaks: Tweaks = {}): Workout {
   const r = RULES[wish.level], known = BANK.filter(c => c.length <= r.length && punches(c) <= r.punches && [...c].every(m => r.moves.includes(m)) && (wish.level === "amateur" || c.length > 1) && !(tweaks.avoid ?? []).some(g => g !== "jab" && g !== "straight" && HITS[g].test(c)));
   const shuffled = (l: string[]) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

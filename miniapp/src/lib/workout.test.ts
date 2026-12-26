@@ -73,7 +73,7 @@ test("a southpaw hears the other hand; every word is recorded in every language"
   assert.equal(word("3", "numbers", true), "n3"); assert.equal(word("s", "numbers", false), "slip");
   for (const [lang, places] of Object.entries(voices as Record<string, Record<string, number[]>>)) {
     for (const m of "123456abhisdo") for (const style of ["names", "numbers"] as const) for (const south of [false, true]) assert.ok(places[word(m as "1", style, south)]?.[1] > .1, lang + " " + m);
-    for (const id of ["ready", "work", "rest", "ten", "done", "push", "squats", "fastHands"]) assert.ok(places[id]?.[1] > .1, lang + " " + id);
+    for (const id of ["ready", "work", "rest", "ten", "done", "push", "fastHands", "fastUppercuts"]) assert.ok(places[id]?.[1] > .1, lang + " " + id);
   }
 });
 test("finished workouts: added up by calendar week, old ones give way when the key is full", async () => {

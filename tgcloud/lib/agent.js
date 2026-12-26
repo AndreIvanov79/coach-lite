@@ -16,7 +16,7 @@ export const TOOL = {
       rounds: { type: "integer" }, work: { type: "integer", description: "Seconds, a multiple of 30" }, rest: { type: "integer", description: "Seconds, a multiple of 10" },
       pace: { type: "string", enum: ["slow", "medium", "fast"] },
       combos: { type: "array", items: { type: "string" }, description: "4 to 12 combinations, from simple to complex" },
-      push: { type: "boolean", description: "Faster last 30 seconds of every round" }, tire: { type: "boolean", description: "A minute of squats and fast straights before round one" }
+      push: { type: "boolean", description: "Faster last 30 seconds of every round" }, tire: { type: "boolean", description: "A minute of non-stop fast straights and uppercuts before round one" }
     },
     required: ["title", "why", "rounds", "work", "rest", "pace", "combos"]
   }

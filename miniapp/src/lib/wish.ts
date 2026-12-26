@@ -31,7 +31,7 @@ export function understand(text: string, base: Wish): Understood {
     tweaks.stamina = true; tweaks.push = true; tweaks.pace = "medium";
     if (next !== "amateur") tweaks.tire = true;
     if (next === "professional") tweaks.rest = 40;
-    if (!minutes) minutes = base.minutes + (next === "amateur" ? 5 : 10);
+    if (!minutes && base.minutes < MINUTES[1]) { minutes = base.minutes + (next === "amateur" ? 5 : 10); tweaks.more = true; }
   }
   if (has("быстр|взрыв|fast|speed|explosive|rapid|vitez")) tweaks.pace = "fast";
   if (has("медлен|спокойн|легк|slow|easy|light|lent|usor")) tweaks.pace = "slow";

@@ -252,7 +252,7 @@ export function Run({ workout, style, southpaw, onFinish }: { workout: Workout; 
       <p className="run__round">{t("run.round", { n: phase?.round ?? workout.rounds, of: workout.rounds })}</p>
       <p className="run__phase">{t(held ? "run.paused" : ("run." + (phase?.kind === "rest" ? "rest" : phase?.kind === "tire" ? "tire" : phase?.kind === "work" ? (workout.push && workout.work >= 2 * PUSH && phase.end - time <= PUSH ? "push" : "work") : phase ? "prepare" : "over")) as StringKey)}</p>
       <p className="run__clock" role="timer">{clock(phase ? phase.end - time : 0)}</p>
-      <p className="run__combo">{phase?.kind === "tire" ? t(time - phase.start < TIRE / 2 ? "tire.squats" : "tire.hands") : call ? comboText(call.combo, t, style, southpaw) : " "}</p>
+      <p className="run__combo">{phase?.kind === "tire" ? t(time - phase.start < TIRE / 2 ? "tire.hands" : "tire.uppercuts") : call ? comboText(call.combo, t, style, southpaw) : " "}</p>
       {p?.silent && <p className="hint">{t("run.noVoice")}</p>}
       {!screenOn && <p className="hint">{t("run.screen")}</p>}
       <div className="run__actions">

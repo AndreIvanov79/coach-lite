@@ -15,6 +15,7 @@ function readPref(): Pref { try { const o = JSON.parse(localStorage.getItem(PREF
 export function foundNote(f: Found, lang: Language): string | undefined {
   const t = (k: string, p?: Record<string, string | number>) => translate(lang, k as StringKey, p), out = [f.why], u = f.understood;
   if (u) out.push(t("find.understood", { list: [t("level." + u.wish.level), t("find.min", { n: u.wish.minutes }), ...u.wish.goals.map(g => t("goal." + g).toLowerCase())].join(", ") }));
+  if (u?.tweaks.more) out.push(t("find.more"));
   if (u?.tweaks.stamina) out.push(t("find.stamina." + u.wish.level));
   if (f.note) out.push(t(f.note === "limit" ? "find.limit" : f.note === "words" ? "find.notUnderstood" : "find.rules"));
   return out.filter(Boolean).join(" ") || undefined;
