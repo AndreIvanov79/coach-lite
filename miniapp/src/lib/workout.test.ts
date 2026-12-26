@@ -1,0 +1,73 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { PROGRAMS, WARNING, clock, decodeWorkout, doneBy, encodeWorkout, phases, program, roundCalls, totalSeconds, validateWorkout, type ProgramId, type Workout } from "./workout.ts";
+import { word } from "./player.ts";
+import { addSession, loadSaved, loadSessions, saveWorkout, removeWorkout, week } from "./trainlog.ts";
+import { LIMITS, Store, browserKV, memoryKV } from "./cloud.ts";
+import voices from "./voices.json" with { type: "json" };
+
+const ids = Object.keys(PROGRAMS) as ProgramId[];
+test("a workout survives the link and fits Telegram's startapp", () => {
+  for (const id of ids) { const p = encodeWorkout(program(id)); assert.match(p, /^[A-Za-z0-9_-]{1,512}$/); assert.deepEqual(decodeWorkout(p), program(id)); }
+  const big: Workout = { rounds: 15, work: 300, rest: 120, pace: "fast", combos: Array.from({ length: 20 }, () => "12345612") };
+  assert.ok(encodeWorkout(big).length <= 512); assert.deepEqual(decodeWorkout(encodeWorkout(big)), big);
+});
+test("handmade links are refused", () => {
+  for (const p of ["w1_", "w1_99-120-60-1_12", "w1_6-120-60-1_12z", "w1_6-120-60-1_123456123", "w1_6-120-60-1_12-", "w1_6-10-60-1_", "w1_6-120-60-3_12", "w1_6-120-60-1_" + "12-".repeat(300) + "1"]) assert.equal(decodeWorkout(p), null, p);
+  assert.equal(validateWorkout({ rounds: 1.5, work: 60, rest: 30, pace: "fast", combos: [] }), null);
+});
+test("phases: get ready, rounds with rest between them, no rest at the end", () => {
+  const w = { ...program("timer"), rounds: 3, work: 60, rest: 30 };
+  assert.deepEqual(phases(w).map(p => p.kind), ["prepare", "work", "rest", "work", "rest", "work"]);
+  assert.equal(totalSeconds(w), 10 + 180 + 60);
+  assert.deepEqual(doneBy(w, 5), { rounds: 0, seconds: 0 });
+  assert.deepEqual(doneBy(w, 100 + 15), { rounds: 1, seconds: 75 });
+  assert.deepEqual(doneBy(w, 250), { rounds: 3, seconds: 180 });
+  assert.equal(clock(61), "1:01"); assert.equal(clock(.2), "0:01"); assert.equal(clock(0), "0:00");
+});
+test("calls: inside the round, one at a time, no repeats in a row, quiet for the ten-second warning", () => {
+  const spoken = (c: string) => c.length * .6;
+  for (const id of ids) for (let n = 0; n < 50; n++) {
+    const w = program(id), p = phases(w)[1], calls = roundCalls(w, p, spoken);
+    if (!w.combos.length) { assert.equal(calls.length, 0); continue; }
+    assert.ok(calls.length >= 8, id + " " + calls.length);
+    calls.forEach((c, i) => {
+      assert.ok(c.at >= p.start + 1.5 && c.until <= p.end - .5);
+      const says = c.at + spoken(c.combo), warn = p.end - WARNING;
+      assert.ok(says <= warn || c.at >= warn + 1.5, "over the warning");
+      if (i) { assert.ok(c.at >= calls[i - 1].until + 1); assert.notEqual(c.combo, calls[i - 1].combo); }
+    });
+  }
+  const one = { ...program("jab"), combos: ["1"] };
+  assert.ok(roundCalls(one, phases(one)[1], spoken).length > 5, "a single combination repeats");
+});
+test("a southpaw hears the other hand; every word is recorded in every language", () => {
+  assert.equal(word("3", "names", false), "leftHook"); assert.equal(word("3", "names", true), "rightHook"); assert.equal(word("6", "names", true), "leftUppercut");
+  assert.equal(word("3", "numbers", true), "n3"); assert.equal(word("s", "numbers", false), "slip");
+  for (const [lang, places] of Object.entries(voices as Record<string, Record<string, number[]>>)) {
+    for (const m of "123456abhsdo") for (const style of ["names", "numbers"] as const) for (const south of [false, true]) assert.ok(places[word(m as "1", style, south)]?.[1] > .1, lang + " " + m);
+    for (const id of ["ready", "work", "rest", "ten", "done"]) assert.ok(places[id]?.[1] > .1, lang + " " + id);
+  }
+});
+test("finished workouts: added up by calendar week, old ones give way when the key is full", async () => {
+  const store = new Store(memoryKV(), browserKV(null)); await store.init();
+  const sat = new Date(2026, 11, 26, 12);
+  await addSession(store, 6, 720, new Date(2026, 11, 20, 20)); // Sunday of the week before
+  await addSession(store, 6, 720, new Date(2026, 11, 21, 8));
+  await addSession(store, 2, 300, sat);
+  const all = await loadSessions(store);
+  assert.equal(all.length, 3); assert.equal(all[0].r, 2);
+  assert.deepEqual(week(all, sat), { count: 2, minutes: 17 });
+  for (let i = 0; i < 200; i++) await addSession(store, 6, 1080, sat);
+  assert.ok((await store.read("train_202612"))!.length <= LIMITS.valueLength);
+});
+test("own workouts: the same name replaces, delete removes the key", async () => {
+  const store = new Store(memoryKV(), browserKV(null)); await store.init();
+  await saveWorkout(store, { name: "А", w: program("jab") }); await saveWorkout(store, { name: "А", w: program("power") });
+  const list = await loadSaved(store);
+  assert.equal(list.length, 1); assert.deepEqual(list[0].w, program("power"));
+  await removeWorkout(store, "А"); assert.deepEqual(await store.keys(), []);
+  const full = Array.from({ length: 10 }, (_, i) => ({ name: "Очень длинное название тренировки номер" + i, w: { rounds: 15, work: 300, rest: 120, pace: "medium" as const, combos: Array.from({ length: 20 }, (_, k) => "1234561" + (k % 6 + 1)) } }));
+  for (const x of full) await saveWorkout(store, x);
+  assert.equal((await loadSaved(store)).length, 10);
+});

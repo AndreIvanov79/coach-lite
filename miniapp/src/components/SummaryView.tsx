@@ -11,7 +11,9 @@ export const summaryDate = (s: Summary, lang: string, withTime = true) =>
 /** One analysis: what, when, the count, every figure (tap to chart it) and the findings. */
 export function SummaryView({ summary, selected, onSelect }: { summary: Summary; selected?: string | null; onSelect?: (figure: string) => void }) {
   const t = useT(), lang = useLanguage();
-  const figures = Object.entries(summary.k);
+  // Punches are not counted for the person: the analyzer looks only at the clearly visible ones.
+  const boxing = summary.s === "b";
+  const figures = Object.entries(summary.k).filter(([id]) => !boxing || !isCount(id));
   const exercise = exerciseName(summary, lang);
   return (
     <>
@@ -19,7 +21,7 @@ export function SummaryView({ summary, selected, onSelect }: { summary: Summary;
         <span className="hint">{t(("sport." + SPORT_NAME[summary.s]) as "sport.fitness")}</span>
         <h2>{exercise ?? t(("sport." + SPORT_NAME[summary.s]) as "sport.fitness")}</h2>
         <p className="hint">{summaryDate(summary, lang)} · {(summary.d / 10).toLocaleString(lang, { maximumFractionDigits: 1 })} {t("unit.seconds")} · {t("summary.coverage", { c: summary.c })}</p>
-        {summary.n !== null && <p className="summary__count">{t(("received.count." + summary.s) as "received.count.f", { n: summary.n })}</p>}
+        {summary.n !== null && !boxing && <p className="summary__count">{t(("received.count." + summary.s) as "received.count.f", { n: summary.n })}</p>}
       </div>
       {summary.f.length > 0 ? (
         <section className="group">

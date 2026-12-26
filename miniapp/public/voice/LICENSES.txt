@@ -1,0 +1,6 @@
+Spoken commands were generated with free speech synthesizers; scripts/voice.mjs makes these files.
+
+ru.mp3  RHVoice, voice "Aleksandr-hq" (https://github.com/Olga-Yakovleva/RHVoice), CC BY-SA 4.0
+        https://creativecommons.org/licenses/by-sa/4.0/ . Trimmed, sped up and joined; ru.mp3 is shared under the same licence.
+en.mp3  RHVoice, voice "BDL", built from the CMU ARCTIC databases (http://www.festvox.org/cmu_arctic/)
+ro.mp3  eSpeak NG (https://github.com/espeak-ng/espeak-ng)

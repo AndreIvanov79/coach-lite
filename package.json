@@ -1,6 +1,6 @@
 {
   "name": "coach-lite",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Coach Desk Lite: Telegram Mini App for coaches with on-device video analysis. See SPEC.md.",
@@ -14,6 +14,7 @@
     "test": "node --experimental-strip-types --test shared/*.test.ts miniapp/src/lib/*.test.ts",
     "check": "tsc --noEmit -p . && tsc --noEmit -p miniapp",
     "dictionary": "node scripts/dictionary.mjs",
+    "voice": "node scripts/voice.mjs",
     "qa": "node scripts/qa-miniapp.mjs"
   },
   "dependencies": {

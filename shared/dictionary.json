@@ -709,6 +709,24 @@
     "en": "E: observed deductions",
     "ro": "E: penalizări observate"
    }
+  },
+  "guardDrops": {
+   "unit": "pct",
+   "digits": 0,
+   "name": {
+    "ru": "Защита падает при ударе",
+    "en": "Guard drops while striking",
+    "ro": "Garda cade la lovitură"
+   }
+  },
+  "elbowOpen": {
+   "unit": "pct",
+   "digits": 0,
+   "name": {
+    "ru": "Локоть открывает живот при ударе",
+    "en": "Elbow leaves the belly open",
+    "ro": "Cotul lasă abdomenul descoperit"
+   }
   }
  },
  "units": {
@@ -1148,6 +1166,46 @@
     "ru": "Максимальное раскрытие ног",
     "en": "Maximum leg opening",
     "ro": "Deschidere maximă"
+   },
+   "tone": "info"
+  },
+  "elbow_open": {
+   "title": {
+    "ru": "Локоть открывает живот при ударе",
+    "en": "The elbow leaves the belly open",
+    "ro": "Cotul lasă abdomenul descoperit"
+   },
+   "tone": "attention"
+  },
+  "elbow_closed": {
+   "title": {
+    "ru": "Локоть закрывает живот",
+    "en": "The elbow covers the belly",
+    "ro": "Cotul acoperă abdomenul"
+   },
+   "tone": "good"
+  },
+  "guard_unseen": {
+   "title": {
+    "ru": "Защиту при ударе оценить не удалось",
+    "en": "The guard could not be judged",
+    "ro": "Garda nu a putut fi evaluată"
+   },
+   "tone": "info"
+  },
+  "few_clear": {
+   "title": {
+    "ru": "Мало чётко видимых ударов",
+    "en": "Few clearly seen strikes",
+    "ro": "Puține lovituri clar vizibile"
+   },
+   "tone": "info"
+  },
+  "strikes": {
+   "title": {
+    "ru": "Выводы по чётко видимым ударам",
+    "en": "Based on clearly seen strikes",
+    "ro": "Concluzii după loviturile clar vizibile"
    },
    "tone": "info"
   }

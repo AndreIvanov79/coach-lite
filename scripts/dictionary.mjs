@@ -60,7 +60,8 @@ for (const m of code.matchAll(/systematicFault\("([a-z0-9_]+)"/g)) tones[m[1]] =
 for (const m of code.matchAll(/consistentStrength\("([a-z0-9_]+)"/g)) tones[m[1]] = "good";
 for (const m of code.matchAll(/code:\s*["']([a-z0-9_]+)["'],\s*tone:\s*["']([a-z]+)["']/g)) tones[m[1]] ??= m[2];
 // Tone chosen at run time in the analyzer (by size of the deviation): fixed here for the summary.
-Object.assign(tones, { rg_split_small: "attention", rg_split_medium: "attention", rg_split_large: "attention", rg_balance_short: "attention" }, { ...tones });
+Object.assign(tones, { rg_split_small: "attention", rg_split_medium: "attention", rg_split_large: "attention", rg_balance_short: "attention",
+  guard_drop: "attention", elbow_open: "attention", guard_held: "good", elbow_closed: "good" }, { ...tones });
 const findings = {}, unnamed = [];
 for (const key of Object.keys(dict.en)) {
   const m = key.match(/^f\.([a-z0-9_]+)\.t$/);
@@ -71,8 +72,11 @@ for (const key of Object.keys(dict.en)) {
   findings[c] = { title, tone: tones[c] ?? "info" };
 }
 
-const out = { source: "sport-coach-browser", exercises, scalars, units, findings };
-await fs.writeFile(new URL("../shared/dictionary.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
+// Summaries saved earlier may carry figures and findings the analyzer no longer has: their names stay.
+const file = new URL("../shared/dictionary.json", import.meta.url);
+const old = JSON.parse(await fs.readFile(file, "utf8").catch(() => "{}"));
+const out = { source: "sport-coach-browser", exercises: { ...old.exercises, ...exercises }, scalars: { ...old.scalars, ...scalars }, units: { ...old.units, ...units }, findings: { ...old.findings, ...findings } };
+await fs.writeFile(file, JSON.stringify(out, null, 1) + "\n");
 console.log(`shared/dictionary.json: ${Object.keys(exercises).length} exercises, ${Object.keys(scalars).length} figures, ${Object.keys(findings).length} findings` +
   (unnamed.length ? `; left out (titles need numbers): ${unnamed.join(", ")}` : ""));
 const noTone = Object.keys(findings).filter(c => !tones[c]);

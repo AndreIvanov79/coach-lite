@@ -13,11 +13,11 @@ const arg = (name, fallback) => { const i = process.argv.indexOf("--" + name); r
 const dist = path.resolve("miniapp/dist"), out = path.resolve(arg("out", "artifacts/miniapp"));
 await fs.mkdir(out, { recursive: true });
 const mock = await fs.readFile("miniapp/test/telegram-mock.js", "utf8");
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml" };
+const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".mp3": "audio/mpeg" };
 const server = http.createServer(async (req, res) => { try { let f = path.join(dist, decodeURIComponent(new URL(req.url, "http://x").pathname)); if (!f.startsWith(dist)) throw 0; if ((await fs.stat(f)).isDirectory()) f = path.join(f, "index.html"); res.writeHead(200, { "Content-Type": types[path.extname(f)] ?? "application/octet-stream" }).end(await fs.readFile(f)); } catch { res.writeHead(404).end(); } });
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const base = "http://127.0.0.1:" + server.address().port + "/";
-const browser = await chromium.launch({ executablePath: arg("chrome", undefined) });
+const browser = await chromium.launch({ executablePath: arg("chrome", undefined), args: ["--autoplay-policy=no-user-gesture-required"] });
 const errors = [];
 
 async function phone({ telegram = true } = {}) {
@@ -129,7 +129,7 @@ const boxing = (id, minute, values) => encodeSummary(toSummary({ id, sport: "box
   findings: [{ code: "guard_drop", kind: "fault", tone: "attention", focus: true }, { code: "strong_rotation", kind: "strength", tone: "good" }] }, values[3] ? { athlete: values[3] } : {})).then(e => e.param);
 await page.goto(base + "?mock&lang=ru&platform=android&startapp=" + await boxing("3f2a9c4e-8b1d-4e6f-9a2b-7c5d1e0f4a6b", 33, [24, -0.35, 172]));
 await page.waitForSelector("h1:text('Analiză primită')");
-assert.match(await page.textContent(".summary"), /Lovituri: 24/);
+assert.doesNotMatch(await page.textContent(".summary"), /Lovituri: 24/, "punches are not counted for the person");
 assert.ok(await backVisible(page));
 await page.evaluate(() => window.__tg.back());
 await page.waitForSelector("h1:text('Sportivi')");
@@ -147,7 +147,7 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   await p.click(".mode-card >> text=Self-training");
   await p.waitForSelector("h1:text('Получен разбор')");
   const text = await p.textContent(".screen");
-  for (const s of ["Работа на мешке", "Ударов: 18", "Вторая рука опускается при ударе", "Корпус вкладывается в удар", "Гард второй руки при ударе", "−0,52 × торс", "158°"]) assert.ok(text.includes(s), "shows " + s);
+  for (const s of ["Работа на мешке", "Вторая рука опускается при ударе", "Корпус вкладывается в удар", "Гард второй руки при ударе", "−0,52 × торс", "158°"]) assert.ok(text.includes(s), "shows " + s);
   await shot(p, "7-received");
   await p.click("button:has-text('Сохранить в «Мой прогресс»')");
   await p.click("button:has-text('Открыть')");
@@ -198,6 +198,97 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   await shot(desk, "10-light-en");
   await desk.context().close();
   console.log("Telegram Desktop: default browser; light theme");
+}
+
+// Workout: a program, own combinations, the real run with voice and pause, the log, links to a chat and back.
+{
+  const p = await phone();
+  await p.addInitScript(() => {
+    window.__words = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (when, from, length) { window.__words.push([when, from, length]); return start.call(this, when, from, length); };
+  });
+  await p.goto(base + "?mock&lang=ru&platform=android&user=5");
+  await p.click("button:has-text('Принимаю')");
+  await p.click(".mode-card >> text=Self-training");
+  await p.click("button.train-card");
+  await p.waitForSelector("h1:text('Тренировка')");
+  await shot(p, "11-train");
+  await p.click("button.row:has-text('База')");
+  await p.waitForSelector("text=джеб – кросс – левый хук");
+  await p.click("button[aria-label='Раунды −']");
+  for (const k of ["джеб", "кросс", "уклон", "кросс"]) await p.click(`.builder__keys button:has(span:text-is('${k}'))`);
+  await shot(p, "12-setup");
+  await p.click("button:has-text('Добавить комбинацию')");
+  await p.waitForSelector(".combo:has-text('джеб – кросс – уклон – кросс')");
+  await p.click("role=radio[name='Левша']");
+  await p.waitForSelector("text=джеб – кросс – правый хук");
+  await p.click("role=radio[name='Правша']");
+  await p.fill("input", "Моя первая");
+  await p.click("button:text-is('Сохранить')");
+  await p.waitForSelector("button:text-is('Сохранено')");
+  await p.click("button:has-text('Отправить в чат')");
+  const share = new URL((await opened(p)).at(-1).url), link = share.searchParams.get("url");
+  assert.equal(share.origin + share.pathname, "https://t.me/share/url");
+  assert.match(link, /^https:\/\/t\.me\/coach_desk_lite_bot\?startapp=w1_5-120-60-1_12-112-123-1232-12b-32-12s2$/);
+  await p.evaluate(() => window.__tg.back());
+  await p.waitForSelector("button.row:has-text('Моя первая')");
+
+  // A friend opens such a link on the very first launch: consent and mode first, then the workout.
+  const f = await phone();
+  await f.addInitScript(() => { window.__words = []; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { window.__words.push(a); return s.apply(this, a); }; });
+  await f.goto(base + "?mock&lang=ru&user=6&startapp=w1_1-30-10-2_12-3");
+  await f.click("button:has-text('Принимаю')");
+  await f.click(".mode-card >> text=Self-training");
+  await f.waitForSelector("h1:text('Вам прислали тренировку')");
+  await shot(f, "13-from-link");
+  await f.click("button:text-is('Начать')");
+  await f.waitForSelector("text=Приготовьтесь");
+  await f.waitForSelector(".run--work", { timeout: 15000 });
+  await f.waitForFunction(() => /джеб – кросс|левый хук/.test(document.querySelector(".run__combo").textContent), null, { timeout: 8000 });
+  await shot(f, "14-run");
+  await f.click("button:text-is('Пауза')");
+  await f.waitForTimeout(300);
+  const at = await f.textContent(".run__clock");
+  await f.waitForTimeout(1500);
+  assert.equal(await f.textContent(".run__clock"), at, "the clock stands still on pause");
+  await f.click("button:text-is('Продолжить')");
+  await f.waitForSelector("h1:text('Тренировка пройдена')", { timeout: 45000 });
+  await shot(f, "15-done");
+  const words = await f.evaluate(() => window.__words);
+  assert.ok(words.length >= 12, "words were spoken: " + words.length);
+  await f.waitForTimeout(200);
+  const log = Object.entries(await cloud(f)).filter(([k]) => k.startsWith("train_"));
+  assert.equal(log.length, 1);
+  assert.deepEqual(JSON.parse(log[0][1]).items.map(x => [x.r, x.s]), [[1, 30]]);
+  await f.click("button:has-text('Отправить результат')");
+  assert.match(new URL((await opened(f)).at(-1).url).searchParams.get("text"), /раунды 1 из 1, время работы 0:30/);
+  await f.click("button:text-is('Готово')");
+  await f.waitForSelector("text=тренировок — 1, минут работы — 1");
+  // Leaving in the middle with BackButton: asks, then shows what was done; under 30 s nothing is logged.
+  await f.click("button.train-card"); await f.click("button.row:has-text('Только таймер')"); await f.click("button:text-is('Начать')");
+  await f.waitForSelector("text=Приготовьтесь"); await f.waitForTimeout(300);
+  await f.evaluate(() => window.__tg.back());
+  await f.waitForSelector("h1:text('Тренировка закончена')");
+  await f.goto(base + "?mock&lang=ru&user=6&startapp=w1_77-1-1-1_zz");
+  await f.waitForSelector("text=Ссылка на тренировку повреждена");
+  await f.context().close();
+  // Coach: the same builder, addressed to an athlete. English and Romanian voices load.
+  for (const lang of ["en", "ro"]) {
+    const c = await phone(); const got = [];
+    c.on("response", r => { if (r.url().endsWith(".mp3")) got.push([r.url().split("/").pop(), r.status()]); });
+    await c.goto(base + "?mock&lang=" + lang + "&user=" + (lang === "en" ? 8 : 9));
+    await c.click(".button"); await c.click(".mode-card >> text=Coach");
+    await c.click("button.train-card"); await c.click("button.row >> nth=0");
+    await c.waitForSelector(lang === "en" ? "text=Send to an athlete" : "text=Trimite sportivului");
+    if (lang === "ro") await shot(c, "16-coach-ro");
+    await c.click("button.sticky"); await c.waitForTimeout(600);
+    assert.deepEqual(got, [[lang + ".mp3", 200]]);
+    assert.equal(await c.locator(".run .hint:has-text('voice did not')").count(), 0);
+    await c.context().close();
+  }
+  await p.context().close();
+  console.log("workout: programs, own combinations, voice, pause, log, links to a chat and back");
 }
 
 assert.deepEqual(errors, [], "no page errors");

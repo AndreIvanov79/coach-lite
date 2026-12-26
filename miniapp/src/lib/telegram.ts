@@ -34,6 +34,10 @@ export type WebApp = {
   showAlert?(message: string, cb?: () => void): void;
   setHeaderColor?(color: string): void;
   setBackgroundColor?(color: string): void;
+  enableClosingConfirmation?(): void;
+  disableClosingConfirmation?(): void;
+  enableVerticalSwipes?(): void;
+  disableVerticalSwipes?(): void;
   onEvent?(event: string, cb: () => void): void;
   offEvent?(event: string, cb: () => void): void;
   HapticFeedback?: { impactOccurred(style: string): void; notificationOccurred?(type: string): void };
@@ -86,6 +90,22 @@ export function openExternal(url: string, options?: { try_browser?: "chrome" }):
   const app = webApp();
   if (app && inTelegram(app)) app.openLink(url, options);
   else window.open(url, "_blank", "noopener");
+}
+
+/** Telegram's "send to a chat" window: the person picks the chat and sends the message themselves. */
+export function shareToChat(text: string, url?: string): void {
+  const link = "https://t.me/share/url?url=" + encodeURIComponent(url ?? "https://t.me/" + BOT) + "&text=" + encodeURIComponent(text);
+  const app = webApp();
+  if (app && inTelegram(app)) app.openTelegramLink(link); else window.open(link, "_blank", "noopener");
+}
+export const workoutLink = (param: string) => "https://t.me/" + BOT + "?startapp=" + param;
+
+/** During a workout a swipe or a stray tap must not close the app. */
+export function guardClosing(on: boolean): void {
+  const app = webApp();
+  if (!app) return;
+  if (atLeast("6.2")) (on ? app.enableClosingConfirmation : app.disableClosingConfirmation)?.call(app);
+  if (atLeast("7.7")) (on ? app.disableVerticalSwipes : app.enableVerticalSwipes)?.call(app);
 }
 
 /** Telegram's own BackButton instead of browser history (history in the WebView is unreliable). */

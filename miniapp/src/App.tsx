@@ -13,6 +13,9 @@ import { Home } from "./screens/Home.tsx";
 import { ModeSelect } from "./screens/ModeSelect.tsx";
 import { Outside } from "./screens/Outside.tsx";
 import { Received, type SaveResult } from "./screens/Received.tsx";
+import { Done, Run, Train, WorkoutSetup } from "./screens/Train.tsx";
+import { addSession, loadSaved, loadSessions, type Saved, type Session } from "./lib/trainlog.ts";
+import { decodeWorkout, doneBy, isWorkoutParam, type Workout } from "./lib/workout.ts";
 import { Settings } from "./screens/Settings.tsx";
 import { SportPick } from "./screens/SportPick.tsx";
 
@@ -30,7 +33,11 @@ type Screen =
   | { name: "sport" }
   | { name: "settings" }
   | { name: "received"; summary: Summary | null }
-  | { name: "detail"; id: string };
+  | { name: "detail"; id: string }
+  | { name: "train" }
+  | { name: "workout"; w: Workout | null; title: string | null; from: "train" | "link" }
+  | { name: "run"; w: Workout; style: "names" | "numbers"; southpaw: boolean }
+  | { name: "done"; w: Workout; rounds: number; seconds: number };
 
 const deviceLanguage = () => resolveLanguage(tgUser()?.language_code, typeof navigator === "undefined" ? null : navigator.language);
 
@@ -38,7 +45,9 @@ export function App() {
   const [boot, setBoot] = useState<Boot>({ kind: "loading" });
   const [profile, setProfile] = useState<Profile>({ v: 1 });
   const [screen, setScreen] = useState<Screen>({ name: "home" });
-  const [received, setReceived] = useState<Summary | null | undefined>(undefined);
+  const [arrived, setArrived] = useState<Screen | null>(null);
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [saved, setSaved] = useState<Saved[]>([]);
   const [sync, setSync] = useState<StoreState>({ pending: 0, error: null });
   const [items, setItems] = useState<Summary[] | null>(null);
   const lang: Language = profile.lang ?? deviceLanguage();
@@ -53,15 +62,19 @@ export function App() {
       setProfile(loaded);
       // A summary from the analyzer arrives as startapp=r1_… (SPEC 6.4). Nothing is saved without the coach's tap.
       const param = startParam();
-      const summary = isSummaryParam(param) ? await decodeSummary(param) : undefined;
+      // A workout from a coach or a friend arrives as startapp=w1_…; it opens as a preview too.
+      const incoming: Screen | null = isSummaryParam(param) ? { name: "received", summary: await decodeSummary(param) }
+        : isWorkoutParam(param) ? { name: "workout", w: decodeWorkout(param), title: null, from: "link" } : null;
       const setupDone = !needsConsent(loaded) && !!loaded.mode;
       // Kept until setup is finished when it arrives on the very first launch.
-      setReceived(setupDone ? undefined : summary);
-      setScreen(needsConsent(loaded) ? { name: "consent" } : !loaded.mode ? { name: "mode" } : summary !== undefined ? { name: "received", summary } : { name: "home" });
+      setArrived(setupDone ? null : incoming);
+      setScreen(needsConsent(loaded) ? { name: "consent" } : !loaded.mode ? { name: "mode" } : incoming ?? { name: "home" });
       setSync(store.state());
       store.subscribe(setSync);
       setBoot({ kind: "ready", store });
       setItems(flatten(await loadBatches(store).catch(() => [])));
+      setSessions(await loadSessions(store).catch(() => []));
+      setSaved(await loadSaved(store).catch(() => []));
     } catch (e) {
       const old = e instanceof OldTelegramError;
       setBoot({ kind: "error", retry: !old, message: old ? translate(deviceLanguage(), "error.oldTelegram") : translate(deviceLanguage(), "error.load", { reason: e instanceof Error ? e.message : String(e) }) });
@@ -121,9 +134,17 @@ export function App() {
   const afterSetup = useCallback((p: Profile) => {
     if (needsConsent(p)) return setScreen({ name: "consent" });
     if (!p.mode) return setScreen({ name: "mode" });
-    if (received !== undefined) { setScreen({ name: "received", summary: received }); setReceived(undefined); return; }
+    if (arrived) { setScreen(arrived); setArrived(null); return; }
     setScreen({ name: "home" });
-  }, [received]);
+  }, [arrived]);
+
+  const finish = useCallback((w: Workout, at: number) => {
+    const done = doneBy(w, at);
+    setScreen({ name: "done", w, ...done });
+    if (boot.kind !== "ready" || done.seconds < 30) return;
+    const store = boot.store;
+    void addSession(store, done.rounds, done.seconds).then(() => loadSessions(store)).then(setSessions).catch(() => {});
+  }, [boot]);
 
   // Where Telegram's BackButton leads from each screen; consent and the first mode choice have no way back.
   useEffect(() => {
@@ -133,8 +154,12 @@ export function App() {
       settings: () => setScreen({ name: "home" }),
       received: () => setScreen({ name: "home" }),
       detail: () => setScreen({ name: "home" }),
+      train: () => setScreen({ name: "home" }),
+      workout: () => setScreen(screen.name === "workout" && screen.from === "train" ? { name: "train" } : { name: "home" }),
+      done: () => setScreen({ name: "home" }),
       mode: profile.mode ? () => setScreen({ name: "home" }) : undefined
     };
+    if (screen.name === "run") return; // the workout screen asks first
     return backButton(back[screen.name] ?? null);
   }, [boot, screen, profile.mode]);
 
@@ -154,16 +179,21 @@ export function App() {
       case "settings": return <Settings store={boot.store} profile={profile} sync={sync} onChange={next => void save(next)} />;
       case "received": return <Received summary={screen.summary} saved={!!screen.summary && !!items?.some(x => x.id === screen.summary!.id)}
         onSave={saveSummary} onOpen={id => setScreen({ name: "detail", id })} onDone={() => setScreen({ name: "home" })} />;
+      case "train": return <Train saved={saved} sessions={sessions} onPick={(w, title) => setScreen({ name: "workout", w, title, from: "train" })} />;
+      case "workout": return <WorkoutSetup store={boot.store} initial={screen.w} title={screen.title} fromLink={screen.from === "link"} saved={saved} coach={profile.mode === "coach"} onSaved={setSaved}
+        onStart={(w, style, southpaw) => setScreen({ name: "run", w, style, southpaw })} onHome={() => setScreen({ name: "home" })} />;
+      case "run": return <Run workout={screen.w} style={screen.style} southpaw={screen.southpaw} onFinish={at => finish(screen.w, at)} />;
+      case "done": return <Done workout={screen.w} rounds={screen.rounds} seconds={screen.seconds} onHome={() => setScreen({ name: "home" })} />;
       case "detail": {
         const summary = items?.find(x => x.id === screen.id);
         if (summary) return <Detail summary={summary} items={items!} onDelete={id => void deleteSummary(id)} />;
       }
       // falls through: the analysis was deleted on another device
-      default: return <Home mode={profile.mode ?? "self"} items={items} onNewAnalysis={() => setScreen({ name: "sport" })} onOpen={id => setScreen({ name: "detail", id })} />;
+      default: return <Home mode={profile.mode ?? "self"} items={items} sessions={sessions} onTrain={() => setScreen({ name: "train" })} onNewAnalysis={() => setScreen({ name: "sport" })} onOpen={id => setScreen({ name: "detail", id })} />;
     }
-  }, [boot, screen, profile, sync, lang, items, save, afterSetup, start, saveSummary, deleteSummary]);
+  }, [boot, screen, profile, sync, lang, items, save, afterSetup, start, saveSummary, deleteSummary, saved, sessions, finish]);
 
-  const showHeader = boot.kind === "ready" && screen.name !== "consent" && !(screen.name === "mode" && !profile.mode);
+  const showHeader = boot.kind === "ready" && screen.name !== "run" && screen.name !== "consent" && !(screen.name === "mode" && !profile.mode);
   return (
     <LanguageContext.Provider value={lang}>
       <div className="app">
