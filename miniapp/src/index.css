@@ -134,8 +134,8 @@ p { margin: 0; }
 .builder__actions .chip--on { flex: 1; }
 .input { flex: 1; min-width: 0; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .run { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: calc(24px + var(--tg-content-safe-area-inset-top, 0px)) 16px calc(24px + var(--tg-safe-area-inset-bottom, 0px)); color: #fff; background: #3b4654; }
-.run--work { background: #a3281f; }
-.run--rest { background: #1f6b3f; }
+.run--work { background: #1f6b3f; }
+.run--rest { background: #a3281f; }
 .run .hint { color: rgba(255, 255, 255, .85); }
 .run__round { font-size: 18px; }
 .run__phase { font-size: 24px; font-weight: 650; }
