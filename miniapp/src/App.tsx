@@ -15,7 +15,7 @@ import { Outside } from "./screens/Outside.tsx";
 import { Received, type SaveResult } from "./screens/Received.tsx";
 import { Done, Run, Train, WorkoutSetup } from "./screens/Train.tsx";
 import { addSession, loadSaved, loadSessions, type Saved, type Session } from "./lib/trainlog.ts";
-import { decodeWorkout, doneBy, isWorkoutParam, type Source, type Workout } from "./lib/workout.ts";
+import { decodeWorkout, doneBy, isWorkoutParam, type Workout } from "./lib/workout.ts";
 import { Settings } from "./screens/Settings.tsx";
 import { SportPick } from "./screens/SportPick.tsx";
 
@@ -35,7 +35,7 @@ type Screen =
   | { name: "received"; summary: Summary | null }
   | { name: "detail"; id: string }
   | { name: "train" }
-  | { name: "workout"; w: Workout | null; title: string | null; from: "train" | "link"; source?: Source | null }
+  | { name: "workout"; w: Workout | null; title: string | null; from: "train" | "link" }
   | { name: "run"; w: Workout; style: "names" | "numbers"; southpaw: boolean }
   | { name: "done"; w: Workout; rounds: number; seconds: number };
 
@@ -177,8 +177,8 @@ export function App() {
       case "settings": return <Settings store={boot.store} profile={profile} sync={sync} onChange={next => void save(next)} />;
       case "received": return <Received summary={screen.summary} saved={!!screen.summary && !!items?.some(x => x.id === screen.summary!.id)}
         onSave={saveSummary} onOpen={id => setScreen({ name: "detail", id })} onDone={() => setScreen({ name: "home" })} />;
-      case "train": return <Train saved={saved} sessions={sessions} onPick={(w, title, source) => setScreen({ name: "workout", w, title, from: "train", source })} />;
-      case "workout": return <WorkoutSetup store={boot.store} initial={screen.w} title={screen.title} source={screen.source ?? null} fromLink={screen.from === "link"} saved={saved} coach={profile.mode === "coach"} onSaved={setSaved}
+      case "train": return <Train saved={saved} sessions={sessions} onPick={(w, title) => setScreen({ name: "workout", w, title, from: "train" })} />;
+      case "workout": return <WorkoutSetup store={boot.store} initial={screen.w} title={screen.title} fromLink={screen.from === "link"} saved={saved} coach={profile.mode === "coach"} onSaved={setSaved}
         onStart={(w, style, southpaw) => setScreen({ name: "run", w, style, southpaw })} onHome={() => setScreen({ name: "home" })} />;
       case "run": return <Run workout={screen.w} style={screen.style} southpaw={screen.southpaw} onFinish={at => finish(screen.w, at)} />;
       case "done": return <Done workout={screen.w} rounds={screen.rounds} seconds={screen.seconds} onHome={() => setScreen({ name: "home" })} />;

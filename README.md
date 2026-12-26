@@ -17,8 +17,7 @@ to "My progress" after a tap (`self_<n>` keys, ~10 summaries per key), with a ch
 Saving to an athlete's card comes with athletes (step 4).
 English is the default language; it is chosen on the first screen and in Settings and goes to the analyzer (`l=` in the link).
 A workout can be dictated or typed in plain words (`lib/dictate.ts`): the keyboard's microphone on phones, the browser's
-own recognition in Telegram Web. Programs taken from open pages carry their author and link (`source` in `lib/workout.ts`).
-Workouts: round timer with spoken combinations, programs, own combinations, a week's total, and links
+own recognition in Telegram Web. Workouts: round timer with spoken combinations, programs, own combinations, a week's total, and links
 (`startapp=w1_…`, `miniapp/src/lib/workout.ts`) that a coach or a friend sends in an ordinary chat; the result goes back
 the same way. The clock and the sounds run on the AudioContext (`lib/player.ts`). The words are recorded files
 (`npm run voice`, licences in `miniapp/public/voice/LICENSES.txt`): Telegram's Android WebView has no speech synthesis.
@@ -34,6 +33,15 @@ npm run dictionary     # rebuild shared/dictionary.json (names, units, tones) fr
 
 Publishing: `deploy/github-pages.yml` (copy to `.github/workflows/pages.yml`) builds and publishes
 `miniapp/dist` on GitHub Pages; that URL is the bot's Main Mini App in BotFather.
+
+## Programs
+
+The programs in `miniapp/src/lib/workout.ts` are ours; no page's list is copied. The rules they follow came from reading:
+teach straight punches before hooks, then defense and counters, then longer combinations
+([West Point trainer's manual](https://archive.org/download/MManuals/UsArmyWestPointBoxingTrainersManual.pdf),
+[NCBA coach manual](https://www.ncbaboxing.org/_files/ugd/22b546_9157f9cf4cce442481d5906947bb271b.pdf)); one task per round,
+the last round repeats ([JabMaxx](https://jabmaxx.com/blog/heavy-bag-workout/)); 60-120 s rounds with 60 s rest for beginners
+([FightPlans](https://fightplans.com/guides/boxing-conditioning-rounds-rest-fight-fitness)). A coach should review changes.
 
 ## What is here now
 

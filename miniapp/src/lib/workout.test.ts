@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PROGRAMS, WARNING, clock, decodeWorkout, doneBy, encodeWorkout, phases, program, roundCalls, totalSeconds, validateWorkout, type ProgramId, type Workout } from "./workout.ts";
+import { PROGRAMS, WARNING, clock, decodeWorkout, doneBy, encodeWorkout, phases, program, roundCalls, roundCombos, MOVE_KEYS, totalSeconds, validateWorkout, type ProgramId, type Workout } from "./workout.ts";
 import { word } from "./player.ts";
 import { addSession, loadSaved, loadSessions, saveWorkout, removeWorkout, week } from "./trainlog.ts";
 import { LIMITS, Store, browserKV, memoryKV } from "./cloud.ts";
@@ -35,11 +35,31 @@ test("calls: inside the round, one at a time, no repeats in a row, quiet for the
       assert.ok(c.at >= p.start + 1.5 && c.until <= p.end - .5);
       const says = c.at + spoken(c.combo), warn = p.end - WARNING;
       assert.ok(says <= warn || c.at >= warn + 1.5, "over the warning");
-      if (i) { assert.ok(c.at >= calls[i - 1].until + 1); assert.notEqual(c.combo, calls[i - 1].combo); }
+      if (i) { assert.ok(c.at >= calls[i - 1].until + 1); if (roundCombos(w, p.round).length > 1) assert.notEqual(c.combo, calls[i - 1].combo); }
     });
   }
-  const one = { ...program("jab"), combos: ["1"] };
+  const one = { ...program("jab"), combos: ["1"], grow: undefined };
   assert.ok(roundCalls(one, phases(one)[1], spoken).length > 5, "a single combination repeats");
+});
+test("our programs: valid, no combination twice, simple before complex", () => {
+  for (const id of ids) {
+    const w = program(id); assert.deepEqual(validateWorkout(w), w, id); assert.equal(new Set(w.combos).size, w.combos.length, id);
+    if (w.grow) assert.ok(w.combos[0].length < w.combos.at(-1)!.length, id);
+  }
+  // A beginner meets straight punches only.
+  assert.ok(program("first").combos.every(c => /^[12o]+$/.test(c))); assert.ok(program("straight").combos.every(c => /^[12o]+$/.test(c)));
+  assert.ok(MOVE_KEYS.every(m => ids.some(id => program(id).combos.some(c => c.includes(m))) || m === "4" || m === "i"));
+});
+test("grow: each round adds the next combinations, the last one has all of them", () => {
+  for (const id of ids) {
+    const w = program(id); if (!w.grow) continue;
+    const seen = new Set<string>();
+    for (let r = 1; r < w.rounds; r++) { const now = roundCombos(w, r); assert.ok(now.length >= 1 && now.length <= 3); now.forEach(c => seen.add(c)); }
+    assert.equal(seen.size, w.combos.length, id + ": everything was practised before the last round");
+    assert.deepEqual(roundCombos(w, w.rounds), w.combos);
+  }
+  assert.deepEqual(roundCombos({ ...program("jab"), rounds: 1 }, 1), program("jab").combos);
+  assert.deepEqual(roundCombos({ ...program("jab"), grow: undefined }, 1), program("jab").combos);
 });
 test("a southpaw hears the other hand; every word is recorded in every language", () => {
   assert.equal(word("3", "names", false), "leftHook"); assert.equal(word("3", "names", true), "rightHook"); assert.equal(word("6", "names", true), "leftUppercut");
@@ -63,9 +83,9 @@ test("finished workouts: added up by calendar week, old ones give way when the k
 });
 test("own workouts: the same name replaces, delete removes the key", async () => {
   const store = new Store(memoryKV(), browserKV(null)); await store.init();
-  await saveWorkout(store, { name: "А", w: program("jab") }); await saveWorkout(store, { name: "А", w: program("power") });
+  await saveWorkout(store, { name: "А", w: program("jab") }); await saveWorkout(store, { name: "А", w: program("bag") });
   const list = await loadSaved(store);
-  assert.equal(list.length, 1); assert.deepEqual(list[0].w, program("power"));
+  assert.equal(list.length, 1); assert.deepEqual(list[0].w, program("bag"));
   await removeWorkout(store, "А"); assert.deepEqual(await store.keys(), []);
   const full = Array.from({ length: 10 }, (_, i) => ({ name: "Очень длинное название тренировки номер" + i, w: { rounds: 15, work: 300, rest: 120, pace: "medium" as const, combos: Array.from({ length: 20 }, (_, k) => "1234561" + (k % 6 + 1)) } }));
   for (const x of full) await saveWorkout(store, x);

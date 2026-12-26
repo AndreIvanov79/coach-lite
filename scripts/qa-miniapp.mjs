@@ -217,11 +217,6 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   await p.click("button.train-card");
   await p.waitForSelector("h1:text('Тренировка')");
   await shot(p, "11-train");
-  // A sourced program names the author and links to the page.
-  await p.click("button.row:has-text('Удар, уход, ответ')");
-  await p.click("button.link:has-text('ExpertBoxing')");
-  assert.equal((await opened(p)).at(-1).url, "https://expertboxing.com/johnnys-punching-combinations");
-  await p.evaluate(() => window.__tg.back());
   // Dictation: the text as a phone keyboard would write it; nonsense is refused, unknown words are shown.
   await p.click("button:text-is('Новая тренировка')");
   await p.fill("textarea", "просто болтаем");
@@ -236,9 +231,10 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   await p.waitForSelector(".combo:has-text('джеб – левый хук')");
   await shot(p, "18-dictated");
   await p.evaluate(() => window.__tg.back());
-  await p.click("button.row:has-text('База')");
+  await p.click("button.row:has-text('Как в бою')");
   await p.waitForSelector("text=джеб – кросс – левый хук");
-  await p.click("button[aria-label='Раунды −']");
+  await p.click("role=radio[name='От простого к сложному']");
+  await p.click("button[aria-label='Раунды +']");
   for (const k of ["джеб", "кросс", "уклон", "кросс"]) await p.click(`.builder__keys button:has(span:text-is('${k}'))`);
   await shot(p, "12-setup");
   await p.click("button:has-text('Добавить комбинацию')");
@@ -252,7 +248,7 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   await p.click("button:has-text('Отправить в чат')");
   const share = new URL((await opened(p)).at(-1).url), link = share.searchParams.get("url");
   assert.equal(share.origin + share.pathname, "https://t.me/share/url");
-  assert.match(link, /^https:\/\/t\.me\/coach_desk_lite_bot\?startapp=w1_5-120-60-1_12-112-123-1232-12b-32-12s2$/);
+  assert.match(link, /^https:\/\/t\.me\/coach_desk_lite_bot\?startapp=w1_4-180-60-2-1_1-12-11a-1s2-o12-123-12d32-1b3-s23-1126-12s2$/);
   await p.evaluate(() => window.__tg.back());
   await p.waitForSelector("button.row:has-text('Моя первая')");
 

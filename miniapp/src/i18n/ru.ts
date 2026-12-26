@@ -76,11 +76,6 @@ export const ru = {
   "train.programs": "Готовые программы",
   "train.new": "Новая тренировка",
   "train.plan": "{r} × {w} · отдых {p} · {m} мин",
-  "program.jab": "Джеб",
-  "program.basics": "База: джеб, кросс, хук",
-  "program.defense": "Защита и ответ",
-  "program.power": "Мешок: длинные серии",
-  "program.timer": "Только таймер",
   "train.fromLink": "Вам прислали тренировку",
   "train.badLink": "Ссылка на тренировку повреждена. Попросите прислать её ещё раз.",
   "train.home": "На главную",
@@ -161,11 +156,20 @@ export const ru = {
   "say.added": "Добавлено комбинаций: {n}. Проверьте список ниже.",
   "say.settings": "Раунды и время изменены.",
   "say.unknown": "Не понял: {words}.",
-  "train.source": "Комбинации:",
-  "program.common": "Частые комбинации",
-  "program.starters": "Неожиданное начало атаки",
-  "program.evasive": "Удар, уход, ответ",
-  "program.inside": "Ближний бой"
+  "program.first": "Первые шаги",
+  "program.jab": "Джеб во всех видах",
+  "program.straight": "Прямые: джеб и кросс",
+  "program.defense": "Защита и ответ",
+  "program.hook": "Передний хук",
+  "program.body": "Корпус и голова",
+  "program.uppercut": "Апперкоты",
+  "program.bag": "Мешок: серии",
+  "program.fight": "Как в бою: 3 × 3",
+  "program.timer": "Только таймер",
+  "order.grow": "От простого к сложному",
+  "order.mix": "Всё вперемешку",
+  "order.growHint": "В каждом раунде новые комбинации, в последнем — все. Порядок как в списке.",
+  "order.mixHint": "Во всех раундах все комбинации в случайном порядке."
 } as const;
 
 export type StringKey = keyof typeof ru;
