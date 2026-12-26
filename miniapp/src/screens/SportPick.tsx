@@ -1,4 +1,4 @@
-import { useT } from "../i18n/index.ts";
+import { useLanguage, useT } from "../i18n/index.ts";
 import { analyzerUrl, openLinkOptions, type Sport } from "../../../shared/handoff.ts";
 import { BOT, haptic, openExternal, platform } from "../lib/telegram.ts";
 
@@ -6,8 +6,8 @@ const SPORTS: { id: Sport; icon: string }[] = [{ id: "fitness", icon: "🏋️" 
 
 /** Opens the analyzer in the phone's browser for Self-training (no athlete); the summary comes back via startapp. */
 export function SportPick() {
-  const t = useT();
-  const open = (sport: Sport) => { haptic(); openExternal(analyzerUrl(sport, { ret: { bot: BOT } }), openLinkOptions(platform())); };
+  const t = useT(), lang = useLanguage();
+  const open = (sport: Sport) => { haptic(); openExternal(analyzerUrl(sport, { ret: { bot: BOT }, lang }), openLinkOptions(platform())); };
   return (
     <div className="screen">
       <h1>{t("home.pickSport")}</h1>

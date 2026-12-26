@@ -3,11 +3,16 @@ import { ru, type StringKey } from "./ru.ts";
 import { en } from "./en.ts";
 import { ro } from "./ro.ts";
 
-export const LANGUAGES = ["ru", "en", "ro"] as const;
+export const LANGUAGES = ["en", "ru", "ro"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const BUNDLES: Record<Language, Record<StringKey, string>> = { ru, en, ro };
 export const FALLBACK: Language = "en";
 export type { StringKey };
+/** Each in its own language, so it is found whatever the current one is. */
+export const LANGUAGE_NAMES: Record<Language, string> = { en: "English", ru: "Русский", ro: "Română" };
+
+/** The app starts in English for everyone; the language is chosen on the first screen and in Settings. */
+export const DEFAULT: Language = "en";
 
 /** Telegram sends codes like "ru-RU"; old Romanian clients may send "mo". */
 export function resolveLanguage(...candidates: (string | null | undefined)[]): Language {

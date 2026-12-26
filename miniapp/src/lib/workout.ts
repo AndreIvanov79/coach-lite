@@ -4,7 +4,7 @@
 /** Lead/rear, not left/right: a southpaw hears the other hand. One character each, as in the link. */
 export const MOVES = {
   "1": "jab", "2": "cross", "3": "leadHook", "4": "rearHook", "5": "leadUppercut", "6": "rearUppercut",
-  a: "jabBody", b: "crossBody", h: "leadHookBody", s: "slip", d: "duck", o: "stepBack"
+  a: "jabBody", b: "crossBody", h: "leadHookBody", i: "rearHookBody", s: "slip", d: "duck", o: "stepBack"
 } as const;
 export type Move = keyof typeof MOVES;
 export const MOVE_KEYS = Object.keys(MOVES) as Move[];
@@ -34,15 +34,26 @@ export function decodeWorkout(param: string): Workout | null {
   return m && validateWorkout({ rounds: Number(m[1]), work: Number(m[2]), rest: Number(m[3]), pace: PACES[Number(m[4])], combos: m[5] ? m[5].split("-") : [] });
 }
 
+/** Where a program's combinations come from. Only the punch sequences are taken, never texts or videos; rounds are ours. */
+export type Source = { by: string; url: string };
+const EXPERT: Source = { by: "Johnny N, ExpertBoxing", url: "https://expertboxing.com/johnnys-punching-combinations" };
 export const PROGRAMS = {
   jab: { rounds: 4, work: 120, rest: 60, pace: "medium", combos: ["1", "11", "1a", "111", "o1", "s1", "11a"] },
   basics: { rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["12", "112", "123", "1232", "12b", "32"] },
   defense: { rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["12s2", "1s12", "d32", "12d3", "s2", "o12", "123d"] },
   power: { rounds: 8, work: 180, rest: 60, pace: "fast", combos: ["1234", "1h3", "5632", "12h3", "3232", "1b3", "6323"] },
+  common: { rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["11", "112", "12", "121", "1212", "1232", "1632"], source: EXPERT },
+  starters: { rounds: 6, work: 120, rest: 60, pace: "medium", combos: ["132", "a2", "1b", "1b3", "4a", "i632", "o2", "62", "22"], source: EXPERT },
+  evasive: { rounds: 6, work: 180, rest: 60, pace: "medium", combos: ["12s2", "12s232", "12d2", "12d323", "123d32", "1s211", "1s232"], source: EXPERT },
+  inside: { rounds: 4, work: 120, rest: 60, pace: "medium", combos: ["63", "ih212", "1ih61"], source: EXPERT },
   timer: { rounds: 6, work: 180, rest: 60, pace: "medium", combos: [] }
-} as const satisfies Record<string, { rounds: number; work: number; rest: number; pace: Pace; combos: readonly string[] }>;
+} as const satisfies Record<string, { rounds: number; work: number; rest: number; pace: Pace; combos: readonly string[]; source?: Source }>;
 export type ProgramId = keyof typeof PROGRAMS;
-export const program = (id: ProgramId): Workout => ({ ...PROGRAMS[id], combos: [...PROGRAMS[id].combos] });
+export function program(id: ProgramId): Workout {
+  const { rounds, work, rest, pace, combos } = PROGRAMS[id];
+  return { rounds, work, rest, pace, combos: [...combos] };
+}
+export const sourceOf = (id: ProgramId): Source | null => (PROGRAMS[id] as { source?: Source }).source ?? null;
 
 export const PREPARE = 10, WARNING = 10;
 export type Phase = { kind: "prepare" | "work" | "rest"; round: number; start: number; end: number };

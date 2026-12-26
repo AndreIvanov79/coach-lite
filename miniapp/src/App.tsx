@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LanguageContext, resolveLanguage, useT, type Language } from "./i18n/index.ts";
+import { DEFAULT, LanguageContext, useT, type Language } from "./i18n/index.ts";
 import { translate } from "./i18n/strings.ts";
 import { StoreError, type Store, type StoreState } from "./lib/cloud.ts";
 import { flatten, loadBatches, removeSelf, saveSelf } from "./lib/progress.ts";
 import { PROFILE_KEY, accept, needsConsent, parseProfile, type Mode, type Profile } from "./lib/profile.ts";
 import { OldTelegramError, openStore } from "./lib/session.ts";
-import { backButton, haptic, inTelegram, initTelegram, onThemeChange, startParam, tgUser, webApp } from "./lib/telegram.ts";
+import { backButton, haptic, inTelegram, initTelegram, onThemeChange, startParam, webApp } from "./lib/telegram.ts";
 import { decodeSummary, isSummaryParam, type Summary } from "../../shared/summary.ts";
 import { Consent } from "./screens/Consent.tsx";
 import { Detail } from "./screens/Detail.tsx";
@@ -15,7 +15,7 @@ import { Outside } from "./screens/Outside.tsx";
 import { Received, type SaveResult } from "./screens/Received.tsx";
 import { Done, Run, Train, WorkoutSetup } from "./screens/Train.tsx";
 import { addSession, loadSaved, loadSessions, type Saved, type Session } from "./lib/trainlog.ts";
-import { decodeWorkout, doneBy, isWorkoutParam, type Workout } from "./lib/workout.ts";
+import { decodeWorkout, doneBy, isWorkoutParam, type Source, type Workout } from "./lib/workout.ts";
 import { Settings } from "./screens/Settings.tsx";
 import { SportPick } from "./screens/SportPick.tsx";
 
@@ -35,11 +35,9 @@ type Screen =
   | { name: "received"; summary: Summary | null }
   | { name: "detail"; id: string }
   | { name: "train" }
-  | { name: "workout"; w: Workout | null; title: string | null; from: "train" | "link" }
+  | { name: "workout"; w: Workout | null; title: string | null; from: "train" | "link"; source?: Source | null }
   | { name: "run"; w: Workout; style: "names" | "numbers"; southpaw: boolean }
   | { name: "done"; w: Workout; rounds: number; seconds: number };
-
-const deviceLanguage = () => resolveLanguage(tgUser()?.language_code, typeof navigator === "undefined" ? null : navigator.language);
 
 export function App() {
   const [boot, setBoot] = useState<Boot>({ kind: "loading" });
@@ -50,7 +48,7 @@ export function App() {
   const [saved, setSaved] = useState<Saved[]>([]);
   const [sync, setSync] = useState<StoreState>({ pending: 0, error: null });
   const [items, setItems] = useState<Summary[] | null>(null);
-  const lang: Language = profile.lang ?? deviceLanguage();
+  const lang: Language = profile.lang ?? DEFAULT;
 
   const start = useCallback(async () => {
     setBoot({ kind: "loading" });
@@ -77,7 +75,7 @@ export function App() {
       setSaved(await loadSaved(store).catch(() => []));
     } catch (e) {
       const old = e instanceof OldTelegramError;
-      setBoot({ kind: "error", retry: !old, message: old ? translate(deviceLanguage(), "error.oldTelegram") : translate(deviceLanguage(), "error.load", { reason: e instanceof Error ? e.message : String(e) }) });
+      setBoot({ kind: "error", retry: !old, message: old ? translate(DEFAULT, "error.oldTelegram") : translate(DEFAULT, "error.load", { reason: e instanceof Error ? e.message : String(e) }) });
     }
   }, []);
 
@@ -173,14 +171,14 @@ export function App() {
       </div>
     );
     switch (screen.name) {
-      case "consent": return <Consent onAccept={() => { haptic("success"); const next = accept(profile); void save(next); afterSetup(next); }} />;
+      case "consent": return <Consent onLanguage={l => void save({ ...profile, lang: l })} onAccept={() => { haptic("success"); const next = accept(profile); void save(next); afterSetup(next); }} />;
       case "mode": return <ModeSelect current={profile.mode} onPick={(mode: Mode) => { const next = { ...profile, mode }; void save(next); afterSetup(next); }} />;
       case "sport": return <SportPick />;
       case "settings": return <Settings store={boot.store} profile={profile} sync={sync} onChange={next => void save(next)} />;
       case "received": return <Received summary={screen.summary} saved={!!screen.summary && !!items?.some(x => x.id === screen.summary!.id)}
         onSave={saveSummary} onOpen={id => setScreen({ name: "detail", id })} onDone={() => setScreen({ name: "home" })} />;
-      case "train": return <Train saved={saved} sessions={sessions} onPick={(w, title) => setScreen({ name: "workout", w, title, from: "train" })} />;
-      case "workout": return <WorkoutSetup store={boot.store} initial={screen.w} title={screen.title} fromLink={screen.from === "link"} saved={saved} coach={profile.mode === "coach"} onSaved={setSaved}
+      case "train": return <Train saved={saved} sessions={sessions} onPick={(w, title, source) => setScreen({ name: "workout", w, title, from: "train", source })} />;
+      case "workout": return <WorkoutSetup store={boot.store} initial={screen.w} title={screen.title} source={screen.source ?? null} fromLink={screen.from === "link"} saved={saved} coach={profile.mode === "coach"} onSaved={setSaved}
         onStart={(w, style, southpaw) => setScreen({ name: "run", w, style, southpaw })} onHome={() => setScreen({ name: "home" })} />;
       case "run": return <Run workout={screen.w} style={screen.style} southpaw={screen.southpaw} onFinish={at => finish(screen.w, at)} />;
       case "done": return <Done workout={screen.w} rounds={screen.rounds} seconds={screen.seconds} onHome={() => setScreen({ name: "home" })} />;

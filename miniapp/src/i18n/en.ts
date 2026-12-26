@@ -149,5 +149,22 @@ export const en: Record<StringKey, string> = {
   "done.share": "Send the result",
   "done.shareHint": "To your coach or a friend: Telegram asks you to pick a chat.",
   "done.analyze": "Analyze technique from video",
-  "done.analyzeHint": "If you filmed the workout, pick the clip: the analyzer opens in the browser."
+  "done.analyzeHint": "If you filmed the workout, pick the clip: the analyzer opens in the browser.",
+  "say.title": "Say it or type it",
+  "say.example": "6 rounds of 2 minutes, rest one minute. Jab, cross, then jab, cross, left hook",
+  "say.hint": "Tap the field, then the microphone on your phone's keyboard, and speak. Say “then” between combinations.",
+  "say.hintListen": "Speak in plain words. Say “then” between combinations.",
+  "say.listen": "🎤 Speak",
+  "say.stop": "Stop",
+  "say.apply": "Build the workout",
+  "say.noMic": "The app cannot listen here. Use the microphone on the keyboard.",
+  "say.nothing": "No punches or times found. For example: “jab, cross, left hook”.",
+  "say.added": "Combinations added: {n}. Check the list below.",
+  "say.settings": "Rounds and times changed.",
+  "say.unknown": "Not understood: {words}.",
+  "train.source": "Combinations by",
+  "program.common": "Common combinations",
+  "program.starters": "Tricky starters",
+  "program.evasive": "Punch, evade, counter",
+  "program.inside": "Inside fighting"
 };

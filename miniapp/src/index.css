@@ -144,3 +144,6 @@ p { margin: 0; }
 .run__actions { display: flex; gap: 10px; width: 100%; }
 .run__actions .button { flex: 1; background: #fff; color: #1b1b1b; }
 .run__actions .button--soft { background: rgba(255, 255, 255, .22); color: #fff; }
+textarea.input { width: 100%; flex: none; resize: vertical; }
+.say__apply { flex: 1; }
+.chip--live { background: #c0392b; color: #fff; border-color: transparent; }

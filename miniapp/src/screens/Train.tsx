@@ -4,7 +4,8 @@ import type { Store } from "../lib/cloud.ts";
 import { Player, word, type Style } from "../lib/player.ts";
 import { backButton, confirmDialog, guardClosing, haptic, openExternal, shareToChat, workoutLink } from "../lib/telegram.ts";
 import { removeWorkout, saveWorkout, week, type Saved, type Session } from "../lib/trainlog.ts";
-import { LIMIT, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, program, totalSeconds, type Move, type ProgramId, type Workout } from "../lib/workout.ts";
+import { LIMIT, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, program, sourceOf, totalSeconds, type Move, type ProgramId, type Source, type Workout } from "../lib/workout.ts";
+import { dictate, recognition } from "../lib/dictate.ts";
 import { analyzerUrl, openLinkOptions } from "../../../shared/handoff.ts";
 import { BOT, platform } from "../lib/telegram.ts";
 
@@ -20,11 +21,11 @@ function readPref(): Pref { try { const o = JSON.parse(localStorage.getItem(PREF
 function writePref(p: Pref) { try { localStorage.setItem(PREF, JSON.stringify(p)); } catch { /* private mode */ } }
 
 /** Programs, the person's own workouts and a new one. */
-export function Train({ saved, sessions, onPick }: { saved: Saved[]; sessions: Session[]; onPick: (w: Workout, title: string | null) => void }) {
+export function Train({ saved, sessions, onPick }: { saved: Saved[]; sessions: Session[]; onPick: (w: Workout, title: string | null, source?: Source | null) => void }) {
   const t = useT(), now = week(sessions);
-  const row = (key: string, title: string, w: Workout, open = title as string | null) => (
-    <button key={key} className="row" onClick={() => onPick(w, open)}>
-      <span className="item__body"><span className="row__title">{title}</span><span className="hint item__meta">{plan(w, t)}</span></span>
+  const row = (key: string, title: string, w: Workout, source: Source | null = null) => (
+    <button key={key} className="row" onClick={() => onPick(w, title, source)}>
+      <span className="item__body"><span className="row__title">{title}</span><span className="hint item__meta">{plan(w, t)}{source ? " · " + source.by : ""}</span></span>
       <span className="row__chevron" aria-hidden="true">›</span>
     </button>
   );
@@ -34,7 +35,7 @@ export function Train({ saved, sessions, onPick }: { saved: Saved[]; sessions: S
       {now.count > 0 && <p className="hint">{t("train.week", { n: now.count, m: now.minutes })}</p>}
       {saved.length > 0 && <section className="group"><h3>{t("train.mine")}</h3><div className="list">{saved.map(s => row("s" + s.name, s.name, s.w))}</div></section>}
       <section className="group"><h3>{t("train.programs")}</h3>
-        <div className="list">{(Object.keys(PROGRAMS) as ProgramId[]).map(id => row(id, t(("program." + id) as StringKey), program(id)))}</div>
+        <div className="list">{(Object.keys(PROGRAMS) as ProgramId[]).map(id => row(id, t(("program." + id) as StringKey), program(id), sourceOf(id)))}</div>
       </section>
       <div className="spacer" />
       <button className="button button--wide sticky" onClick={() => onPick({ ...program("basics"), combos: [] }, null)}>{t("train.new")}</button>
@@ -53,9 +54,44 @@ function Stepper({ label, value, text, onChange, step, range }: { label: string;
   );
 }
 
+/** Say or type the whole workout. On phones the keyboard's own microphone writes the text; Telegram Web can listen itself. */
+function Dictation({ southpaw, onApply }: { southpaw: boolean; onApply: (d: ReturnType<typeof dictate>) => void }) {
+  const t = useT(), lang = useLanguage();
+  const [text, setText] = useState(""), [note, setNote] = useState<string | null>(null), [listening, setListening] = useState(false), [can, setCan] = useState(() => !!recognition("en"));
+  const session = useRef<ReturnType<typeof recognition>>(null);
+  useEffect(() => () => { const r = session.current; if (r) { r.onend = r.onresult = r.onerror = null; r.stop(); } }, []);
+  const listen = () => {
+    if (listening) { session.current?.stop(); return; }
+    const r = recognition(lang), before = text; if (!r) { setCan(false); return; }
+    session.current = r; setNote(null);
+    r.onresult = e => setText([before, ...Array.from(e.results, x => x[0].transcript.trim())].filter(Boolean).join(". "));
+    r.onerror = e => { if (e.error !== "no-speech" && e.error !== "aborted") { setCan(false); setNote(t("say.noMic")); } };
+    r.onend = () => { setListening(false); session.current = null; };
+    try { r.start(); setListening(true); haptic(); } catch { setCan(false); }
+  };
+  const apply = () => {
+    session.current?.stop();
+    const d = dictate(text, southpaw), settings = ["rounds", "work", "rest", "pace"].some(k => k in d);
+    if (!d.combos.length && !settings) { setNote(t("say.nothing")); haptic("error"); return; }
+    onApply(d); setText(""); haptic("success");
+    setNote([d.combos.length ? t("say.added", { n: d.combos.length }) : t("say.settings"), d.unknown.length ? t("say.unknown", { words: d.unknown.slice(0, 6).join(", ") }) : ""].filter(Boolean).join(" "));
+  };
+  return (
+    <section className="group">
+      <h3>{t("say.title")}</h3>
+      <textarea className="input" rows={3} value={text} placeholder={t("say.example")} aria-label={t("say.title")} onChange={e => { setText(e.target.value); setNote(null); }} />
+      <div className="save">
+        {can && <button className={"chip" + (listening ? " chip--live" : "")} aria-pressed={listening} onClick={listen}>{t(listening ? "say.stop" : "say.listen")}</button>}
+        <button className="chip chip--on say__apply" disabled={!text.trim()} onClick={apply}>{t("say.apply")}</button>
+      </div>
+      <p className="hint" role="status">{note ?? t(can ? "say.hintListen" : "say.hint")}</p>
+    </section>
+  );
+}
+
 /** One workout: change anything, start it, save it, send it to a student or a friend. */
-export function WorkoutSetup({ store, initial, title, fromLink, saved, coach, onSaved, onStart, onHome }: {
-  store: Store; initial: Workout | null; title: string | null; fromLink: boolean; saved: Saved[]; coach: boolean;
+export function WorkoutSetup({ store, initial, title, source, fromLink, saved, coach, onSaved, onStart, onHome }: {
+  store: Store; initial: Workout | null; title: string | null; source: Source | null; fromLink: boolean; saved: Saved[]; coach: boolean;
   onSaved: (s: Saved[]) => void; onStart: (w: Workout, style: Style, southpaw: boolean) => void; onHome: () => void;
 }) {
   const t = useT();
@@ -81,6 +117,11 @@ export function WorkoutSetup({ store, initial, title, fromLink, saved, coach, on
     <div className="screen">
       <h1>{fromLink ? t("train.fromLink") : title ?? t("train.new")}</h1>
       <p className="hint">{plan(w, t)}</p>
+      {source && <p className="hint">{t("train.source")} <button className="link" onClick={() => openExternal(source.url)}>{source.by} ↗</button></p>}
+      <Dictation southpaw={pref.southpaw} onApply={d => {
+        const { combos, unknown: _, ...settings } = d;
+        change({ ...settings, combos: [...new Set([...w.combos, ...combos])].slice(0, LIMIT.combos) });
+      }} />
       <div className="list">
         <Stepper label={t("train.rounds")} value={w.rounds} text={String(w.rounds)} step={1} range={LIMIT.rounds} onChange={rounds => change({ rounds })} />
         <Stepper label={t("train.work")} value={w.work} text={clock(w.work)} step={30} range={LIMIT.work} onChange={work => change({ work })} />
@@ -207,7 +248,7 @@ export function Run({ workout, style, southpaw, onFinish }: { workout: Workout; 
 }
 
 export function Done({ workout, rounds, seconds, onHome }: { workout: Workout; rounds: number; seconds: number; onHome: () => void }) {
-  const t = useT();
+  const t = useT(), lang = useLanguage();
   const all = rounds >= workout.rounds;
   return (
     <div className="screen">
@@ -218,7 +259,7 @@ export function Done({ workout, rounds, seconds, onHome }: { workout: Workout; r
         <p className="hint">{t("done.shareHint")}</p>
       </section>
       <section className="group">
-        <button className="button button--soft" onClick={() => openExternal(analyzerUrl("boxing", { ret: { bot: BOT } }), openLinkOptions(platform()))}>{t("done.analyze")}</button>
+        <button className="button button--soft" onClick={() => openExternal(analyzerUrl("boxing", { ret: { bot: BOT }, lang }), openLinkOptions(platform()))}>{t("done.analyze")}</button>
         <p className="hint">{t("done.analyzeHint")}</p>
       </section>
       <div className="spacer" />

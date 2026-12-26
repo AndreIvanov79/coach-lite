@@ -9,4 +9,4 @@ export function useT(): Translate {
   return (key, params) => translate(lang, key, params);
 }
 export const useLanguage = () => useContext(LanguageContext);
-export { LANGUAGES, resolveLanguage, type Language, type StringKey } from "./strings.ts";
+export { DEFAULT, LANGUAGES, LANGUAGE_NAMES, resolveLanguage, type Language, type StringKey } from "./strings.ts";

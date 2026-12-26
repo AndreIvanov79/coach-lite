@@ -149,5 +149,22 @@ export const ro: Record<StringKey, string> = {
   "done.share": "Trimite rezultatul",
   "done.shareHint": "Antrenorului sau unui prieten: Telegram îți cere să alegi un chat.",
   "done.analyze": "Analizează tehnica din video",
-  "done.analyzeHint": "Dacă ai filmat antrenamentul, alege clipul: analizorul se deschide în browser."
+  "done.analyzeHint": "Dacă ai filmat antrenamentul, alege clipul: analizorul se deschide în browser.",
+  "say.title": "Spune sau scrie",
+  "say.example": "6 runde de 2 minute, pauză un minut. Jeb, cros, apoi jeb, cros, croșeu stânga",
+  "say.hint": "Apasă pe câmp, apoi pe microfonul tastaturii telefonului și vorbește. Între combinații spune „apoi”.",
+  "say.hintListen": "Vorbește firesc. Între combinații spune „apoi”.",
+  "say.listen": "🎤 Vorbește",
+  "say.stop": "Oprește",
+  "say.apply": "Alcătuiește",
+  "say.noMic": "Aplicația nu poate asculta aici. Folosește microfonul tastaturii.",
+  "say.nothing": "Nu am găsit lovituri sau timpi. De exemplu: „jeb, cros, croșeu stânga”.",
+  "say.added": "Combinații adăugate: {n}. Verifică lista de mai jos.",
+  "say.settings": "Rundele și timpii au fost schimbați.",
+  "say.unknown": "Nu am înțeles: {words}.",
+  "train.source": "Combinații:",
+  "program.common": "Combinații frecvente",
+  "program.starters": "Începuturi neașteptate",
+  "program.evasive": "Lovitură, eschivă, replică",
+  "program.inside": "Luptă de aproape"
 };

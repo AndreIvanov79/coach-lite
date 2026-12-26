@@ -19,6 +19,9 @@ test("the analyzer link carries the context in the fragment only", () => {
   assert.throws(() => analyzerUrl("chess" as "rg", { ret }));
   assert.throws(() => buildFragment({ ret, athlete: "a b" }));
   assert.throws(() => buildFragment({ ret: { bot: "x" } }));
+  assert.deepEqual(parseFragment("#" + buildFragment({ ret, lang: "ro" }), ALLOWED), { ret, lang: "ro" });
+  assert.deepEqual(parseFragment("#coach=1&ret=coach_desk_lite_bot&l=xx", ALLOWED), { ret }, "an unknown language is ignored");
+  assert.throws(() => buildFragment({ ret, lang: "xx" }));
 });
 
 test("coach mode only for an allowed return target", () => {

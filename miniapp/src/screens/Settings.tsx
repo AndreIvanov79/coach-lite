@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
-import { LANGUAGES, useLanguage, useT, type Language } from "../i18n/index.ts";
+import { LANGUAGES, LANGUAGE_NAMES, useLanguage, useT } from "../i18n/index.ts";
 import { LIMITS, type Store, type StoreState } from "../lib/cloud.ts";
 import type { Mode, Profile } from "../lib/profile.ts";
 import { openExternal } from "../lib/telegram.ts";
 import { VERSION } from "../version.ts";
 import { documentUrl } from "./Consent.tsx";
-
-const LANGUAGE_NAMES: Record<Language, string> = { ru: "Русский", en: "English", ro: "Română" };
 
 export function Settings({ store, profile, sync, onChange }: { store: Store; profile: Profile; sync: StoreState; onChange: (p: Profile) => void }) {
   const t = useT(), lang = useLanguage();
