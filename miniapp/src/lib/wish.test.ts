@@ -13,7 +13,7 @@ test("goals, time and level from plain words", () => {
 });
 test("tired, slow, dropped hands, and what not to do", () => {
   // Rest is cut for professionals only; the others get rounds, a push and (not amateurs) a tiring minute.
-  assert.deepEqual(understand("устаю в третьем раунде", base).tweaks, { stamina: true, push: true, pace: "medium", tire: true, more: true });
+  assert.deepEqual(understand("устаю в третьем раунде", base).tweaks, { stamina: true, push: true, pace: "medium", tire: "fu", more: true });
   assert.deepEqual(understand("новичок, устаю", base).tweaks, { stamina: true, push: true, pace: "medium", more: true });
   assert.equal(understand("устаю, 30 минут", base).tweaks.more, undefined, "the person set the time: no promise of more rounds");
   assert.equal(understand("профессионал, выносливость", base).tweaks.rest, 40);

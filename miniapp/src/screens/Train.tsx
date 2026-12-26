@@ -4,7 +4,7 @@ import type { Store } from "../lib/cloud.ts";
 import { Player, word, type Style } from "../lib/player.ts";
 import { backButton, confirmDialog, guardClosing, haptic, openExternal, shareToChat, workoutLink } from "../lib/telegram.ts";
 import { removeWorkout, saveWorkout, week, type Saved, type Session } from "../lib/trainlog.ts";
-import { LIMIT, PUSH, TIRE, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, levelOf, program, totalSeconds, type Move, type ProgramId, type Workout } from "../lib/workout.ts";
+import { LIMIT, PUSH, TIRE, TIRES, TIRE_DEFAULT, TIRE_KEYS, TIRE_MAX, tireAt, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, levelOf, program, totalSeconds, type Move, type ProgramId, type Tire, type Workout } from "../lib/workout.ts";
 import { dictate, recognition } from "../lib/dictate.ts";
 import { analyzerUrl, openLinkOptions } from "../../../shared/handoff.ts";
 import { BOT, platform } from "../lib/telegram.ts";
@@ -134,8 +134,20 @@ export function WorkoutSetup({ store, initial, title, note, fromLink, saved, coa
 
       <section className="group">
         <h3>{t("harder.title")}</h3>
-        <div className="chips">{(["push", "tire"] as const).map(k => <button key={k} className={"chip" + (w[k] ? " chip--on" : "")} aria-pressed={!!w[k]} onClick={() => change({ [k]: w[k] ? undefined : true })}>{t(("harder." + k) as StringKey)}</button>)}</div>
-        {(["push", "tire"] as const).filter(k => w[k]).map(k => <p key={k} className="hint">{t(("harder." + k + ".hint") as StringKey)}</p>)}
+        <div className="chips">
+          <button className={"chip" + (w.push ? " chip--on" : "")} aria-pressed={!!w.push} onClick={() => change({ push: w.push ? undefined : true })}>{t("harder.push")}</button>
+          <button className={"chip" + (w.tire ? " chip--on" : "")} aria-pressed={!!w.tire} onClick={() => change({ tire: w.tire ? undefined : TIRE_DEFAULT })}>{t("harder.tire")}</button>
+        </div>
+        {w.push && <p className="hint">{t("harder.push.hint")}</p>}
+        {w.tire && (
+          <>
+            <p className="hint">{t("harder.tire.hint", { s: TIRE, list: [...w.tire].map(k => t(("tire." + TIRES[k as Tire]) as StringKey)).join(", ") })}</p>
+            <div className="chips">{TIRE_KEYS.map(k => { const on = w.tire!.includes(k); return (
+              <button key={k} className={"chip chip--small" + (on ? " chip--on" : "")} aria-pressed={on} disabled={!on && w.tire!.length >= TIRE_MAX}
+                onClick={() => change({ tire: (on ? w.tire!.replace(k, "") : w.tire! + k) || undefined })}>{t(("tire." + TIRES[k]) as StringKey)}</button>
+            ); })}</div>
+          </>
+        )}
       </section>
 
       <section className="group">
@@ -252,7 +264,7 @@ export function Run({ workout, style, southpaw, onFinish }: { workout: Workout; 
       <p className="run__round">{t("run.round", { n: phase?.round ?? workout.rounds, of: workout.rounds })}</p>
       <p className="run__phase">{t(held ? "run.paused" : ("run." + (phase?.kind === "rest" ? "rest" : phase?.kind === "tire" ? "tire" : phase?.kind === "work" ? (workout.push && workout.work >= 2 * PUSH && phase.end - time <= PUSH ? "push" : "work") : phase ? "prepare" : "over")) as StringKey)}</p>
       <p className="run__clock" role="timer">{clock(phase ? phase.end - time : 0)}</p>
-      <p className="run__combo">{phase?.kind === "tire" ? t(time - phase.start < TIRE / 2 ? "tire.hands" : "tire.uppercuts") : call ? comboText(call.combo, t, style, southpaw) : " "}</p>
+      <p className="run__combo">{phase?.kind === "tire" ? t(("tire." + tireAt(workout, time - phase.start)) as StringKey) : call ? comboText(call.combo, t, style, southpaw) : " "}</p>
       {p?.silent && <p className="hint">{t("run.noVoice")}</p>}
       {!screenOn && <p className="hint">{t("run.screen")}</p>}
       <div className="run__actions">

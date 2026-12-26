@@ -215,11 +215,9 @@ export const en: Record<StringKey, string> = {
   "harder.push": "Push at the end of a round",
   "harder.push.hint": "The last 30 seconds of every round: short combinations with almost no pauses.",
   "harder.tire": "Start tired",
-  "harder.tire.hint": "A non-stop minute before round one: 30 seconds of fast straights, 30 seconds of uppercuts.",
+  "harder.tire.hint": "Before round one, {s} seconds each: {list}. Pick the exercises, up to 4:",
   "run.push": "Push!",
-  "run.tire": "Non-stop",
-  "tire.uppercuts": "uppercuts",
-  "tire.hands": "fast straights",
+  "run.tire": "Before round one",
   "program.bent": "Hook and uppercut basics",
   "find.more": "Added minutes to fit more rounds.",
   "find.stamina.amateur": "For endurance: a push at the end of each round. Rest stays full.",
@@ -232,5 +230,12 @@ export const en: Record<StringKey, string> = {
   "move.pivot": "pivot",
   "program.answer": "Defense and answer: basics",
   "program.feet": "Step and punch",
-  "program.angle": "Angles and pivots"
+  "program.angle": "Angles and pivots",
+  "tire.fastStraights": "fast straights",
+  "tire.fastUppercuts": "uppercuts",
+  "tire.fastHooks": "hooks",
+  "tire.squats": "squats",
+  "tire.pushUps": "push-ups",
+  "tire.ropeSkips": "rope-style jumps",
+  "tire.burpees": "burpees"
 };

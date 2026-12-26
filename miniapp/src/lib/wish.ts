@@ -2,6 +2,7 @@
 // at once, offline, inside Telegram, in Russian, English and Romanian; what it understood is shown to the person.
 import { MINUTES, type Goal, type Level, type Tweaks, type Wish } from "./coach.ts";
 import { NUM } from "./dictate.ts";
+import { TIRE_DEFAULT } from "./workout.ts";
 
 const B = "(?<![\\p{L}\\d])";
 const WORDS: Record<Goal, string> = {
@@ -29,7 +30,7 @@ export function understand(text: string, base: Wish): Understood {
   // Endurance (the owner's rule): more rounds, more work inside a round, starting tired. Rest is cut for professionals only.
   if (has(TIRED)) {
     tweaks.stamina = true; tweaks.push = true; tweaks.pace = "medium";
-    if (next !== "amateur") tweaks.tire = true;
+    if (next !== "amateur") tweaks.tire = TIRE_DEFAULT;
     if (next === "professional") tweaks.rest = 40;
     if (!minutes && base.minutes < MINUTES[1]) { minutes = base.minutes + (next === "amateur" ? 5 : 10); tweaks.more = true; }
   }

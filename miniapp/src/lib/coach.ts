@@ -1,7 +1,7 @@
 // The coach's rules as code: levels, what a workout may hold, choosing one without a model, exercises for faults.
 // The same file runs in the Mini App and, as JavaScript, in Telegram Serverless (scripts/cloud.mjs), where it checks
 // what the model has written. No React and no Telegram here.
-import { LIMIT, PREPARE, PROGRAMS, TIRE, totalSeconds, validateWorkout, type Workout } from "./workout.ts";
+import { LIMIT, PREPARE, PROGRAMS, tireSeconds, totalSeconds, validateWorkout, type Workout } from "./workout.ts";
 
 export const LEVELS = ["amateur", "advanced", "professional"] as const;
 export type Level = (typeof LEVELS)[number];
@@ -59,12 +59,12 @@ export function check(raw: unknown, wish: Wish): string[] {
 const MORE = ["11o", "1o2", "o11", "12o3", "o123", "o1", "o2", "2", "21", "1b", "a1", "s3", "d6", "s6", "162", "116", "1s3", "1d3", "s2", "o2", "d2", "1s2", "2s2", "1d2", "2o1", "l2", "r2", "2l", "1r1", "l123", "12r12", "1p12", "23p", "32p", "sh3", "d23", "s63", "1sh", "1s6", "3", "13", "23", "d3", "s3", "32", "6", "16", "26", "63", "52", "5", "h3", "1h", "26", "1163", "2563", "12s23", "d3212", "1a2h3", "1236", "12652", "1bh32", "12o123", "1s2d32", "12i", "124", "1265312"];
 const BANK = [...new Set([...Object.values(PROGRAMS).flatMap(p => p.combos as readonly string[]), ...MORE])];
 /** How many rounds of this length fit into the time. */
-export function roundsFor(minutes: number, work: number, rest: number, tire = false): number {
-  return Math.min(LIMIT.rounds[1], Math.max(LIMIT.rounds[0], Math.floor((minutes * 60 - PREPARE - (tire ? TIRE : 0) + rest) / (work + rest))));
+export function roundsFor(minutes: number, work: number, rest: number, tire = ""): number {
+  return Math.min(LIMIT.rounds[1], Math.max(LIMIT.rounds[0], Math.floor((minutes * 60 - PREPARE - tireSeconds({ tire }) + rest) / (work + rest))));
 }
 /** A workout for the wish without any model: most combinations work on the goals, the rest is the base; simple ones first. */
 /** What the words of a wish add to the buttons (wish.ts). */
-export type Tweaks = { avoid?: Goal[]; rest?: number; push?: boolean; tire?: boolean; stamina?: boolean; /** Minutes added, so there are more rounds. */ more?: boolean; pace?: Workout["pace"] };
+export type Tweaks = { avoid?: Goal[]; rest?: number; push?: boolean; tire?: string; stamina?: boolean; /** Minutes added, so there are more rounds. */ more?: boolean; pace?: Workout["pace"] };
 export function compose(wish: Wish, random: () => number = Math.random, tweaks: Tweaks = {}): Workout {
   const r = RULES[wish.level], known = BANK.filter(c => c.length <= r.length && punches(c) <= r.punches && [...c].every(m => r.moves.includes(m)) && (wish.level === "amateur" || c.length > 1) && !(tweaks.avoid ?? []).some(g => g !== "jab" && g !== "straight" && HITS[g].test(c)));
   const shuffled = (l: string[]) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -73,7 +73,7 @@ export function compose(wish: Wish, random: () => number = Math.random, tweaks: 
   for (const c of shuffled(known.filter(x => /^[12]/.test(x)))) { if (picked.size >= size) break; picked.add(c); }
   const work = Math.min(r.work, wish.minutes < 10 ? 90 : r.work), combos = [...picked].sort((a, b) => a.length - b.length);
   const rest = tweaks.rest ?? r.rest;
-  return { rounds: roundsFor(wish.minutes, work, rest, tweaks.tire), work, rest, pace: tweaks.pace ?? (wish.level === "amateur" ? "slow" : "medium"), combos, grow: true, ...(tweaks.push ? { push: true } : {}), ...(tweaks.tire ? { tire: true } : {}) };
+  return { rounds: roundsFor(wish.minutes, work, rest, tweaks.tire), work, rest, pace: tweaks.pace ?? (wish.level === "amateur" ? "slow" : "medium"), combos, grow: true, ...(tweaks.push ? { push: true } : {}), ...(tweaks.tire ? { tire: tweaks.tire } : {}) };
 }
 
 /** Exercises for what the video analysis found: a short, slow workout on just that. Texts are "drill.<id>" and "drill.<id>.tip". */

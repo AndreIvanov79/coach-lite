@@ -214,11 +214,9 @@ export const ru = {
   "harder.push": "Ускорение в конце раунда",
   "harder.push.hint": "Последние 30 секунд каждого раунда — короткие комбинации почти без пауз.",
   "harder.tire": "Предварительное утомление",
-  "harder.tire.hint": "Минута перед первым раундом без остановки: 30 секунд быстрых прямых, 30 секунд апперкотов.",
+  "harder.tire.hint": "Перед первым раундом, по {s} секунд: {list}. Выберите упражнения, до 4:",
   "run.push": "Ускоряемся!",
-  "run.tire": "Без остановки",
-  "tire.uppercuts": "апперкоты",
-  "tire.hands": "быстрые прямые",
+  "run.tire": "Перед первым раундом",
   "program.bent": "Хук и апперкот: основа",
   "find.more": "Добавил минуты, чтобы раундов стало больше.",
   "find.stamina.amateur": "Для выносливости: ускорение в конце каждого раунда. Отдых не сокращаем.",
@@ -231,7 +229,14 @@ export const ru = {
   "move.pivot": "разворот",
   "program.answer": "Защита – ответ: основа",
   "program.feet": "Шаг и удар",
-  "program.angle": "Угол и разворот"
+  "program.angle": "Угол и разворот",
+  "tire.fastStraights": "быстрые прямые",
+  "tire.fastUppercuts": "апперкоты",
+  "tire.fastHooks": "хуки",
+  "tire.squats": "приседания",
+  "tire.pushUps": "отжимания",
+  "tire.ropeSkips": "прыжки как со скакалкой",
+  "tire.burpees": "бёрпи"
 } as const;
 
 export type StringKey = keyof typeof ru;

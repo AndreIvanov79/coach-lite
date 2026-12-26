@@ -11,6 +11,20 @@ export const MOVES = {
 export const MOVE_KEYS = Object.keys(MOVES)          ;
 export const PACES = ["slow", "medium", "fast"]         ;
 
+/**
+ * What may be done before round one. The screen and the voice both take the exercise from the workout through tireAt(),
+ * so the words are always about what is being done. Texts are "tire.<name>", recorded words have the same names.
+ */
+export const TIRES = { f: "fastStraights", u: "fastUppercuts", k: "fastHooks", q: "squats", h: "pushUps", j: "ropeSkips", b: "burpees" }         ;
+
+export const TIRE_KEYS = Object.keys(TIRES)          ;
+export const TIRE = 30, TIRE_MAX = 4, TIRE_DEFAULT = "fu";
+/** true is what links and saved workouts of the first version carry. */
+const tireOf = (v         )         => v === true ? TIRE_DEFAULT : typeof v === "string" && v.length <= TIRE_MAX && [...v].every(c => c in TIRES) && new Set(v).size === v.length ? v : "";
+export const tireSeconds = (w                       ) => (w.tire?.length ?? 0) * TIRE;
+/** The exercise at this moment of the "tire" phase. */
+export const tireAt = (w         , sincePhaseStart        )                              => { const c = w.tire?.[Math.min(w.tire.length - 1, Math.max(0, Math.floor(sincePhaseStart / TIRE)))]                    ; return c ? TIRES[c] : null; };
+
 export const LIMIT = { rounds: [1, 15], work: [30, 300], rest: [10, 120], combos: 20, length: 8 }         ;
 const clamp = (v        , [lo, hi]                           ) => Math.min(hi, Math.max(lo, v));
 const COMBO = new RegExp(`^[${MOVE_KEYS.join("")}]{1,${LIMIT.length}}$`);
@@ -22,16 +36,16 @@ export function validateWorkout(v         )                 {
   for (const k of ["rounds", "work", "rest"]         ) if (!Number.isInteger(o[k]) || clamp(o[k]          , LIMIT[k]) !== o[k]) return null;
   if (!PACES.includes(o.pace        ) || !Array.isArray(o.combos) || o.combos.length > LIMIT.combos) return null;
   if (!o.combos.every(c => typeof c === "string" && COMBO.test(c))) return null;
-  return { rounds: o.rounds          , work: o.work          , rest: o.rest          , pace: o.pace        , combos: [...o.combos]            , ...(o.grow === true ? { grow: true } : {}), ...(o.push === true ? { push: true } : {}), ...(o.tire === true ? { tire: true } : {}) };
+  return { rounds: o.rounds          , work: o.work          , rest: o.rest          , pace: o.pace        , combos: [...o.combos]            , ...(o.grow === true ? { grow: true } : {}), ...(o.push === true ? { push: true } : {}), ...(tireOf(o.tire) ? { tire: tireOf(o.tire) } : {}) };
 }
 
 const flags = (w         ) => (w.grow ? 1 : 0) + (w.push ? 2 : 0) + (w.tire ? 4 : 0);
-/** w1_<rounds>-<work>-<rest>-<pace>[-<flags>]_<combo>-<combo>…; at most about 200 characters (Telegram allows 512). */
-export const encodeWorkout = (w         ) => `w1_${w.rounds}-${w.work}-${w.rest}-${PACES.indexOf(w.pace)}${flags(w) ? "-" + flags(w) : ""}_${w.combos.join("-")}`;
+/** w1_<rounds>-<work>-<rest>-<pace>[-<flags><exercises>]_<combo>-<combo>…; at most about 200 characters (Telegram allows 512). */
+export const encodeWorkout = (w         ) => `w1_${w.rounds}-${w.work}-${w.rest}-${PACES.indexOf(w.pace)}${flags(w) ? "-" + flags(w) + (w.tire ?? "") : ""}_${w.combos.join("-")}`;
 export const isWorkoutParam = (p                           )              => !!p && p.startsWith("w1_");
 export function decodeWorkout(param        )                 {
-  const m = param.length <= 512 ? param.match(/^w1_(\d{1,3})-(\d{1,3})-(\d{1,3})-([0-2])(?:-([1-7]))?_([1-6a-z-]*)$/) : null;
-  return m && validateWorkout({ rounds: Number(m[1]), work: Number(m[2]), rest: Number(m[3]), pace: PACES[Number(m[4])], grow: !!(Number(m[5] ?? 0) & 1), push: !!(Number(m[5] ?? 0) & 2), tire: !!(Number(m[5] ?? 0) & 4), combos: m[6] ? m[6].split("-") : [] });
+  const m = param.length <= 512 ? param.match(/^w1_(\d{1,3})-(\d{1,3})-(\d{1,3})-([0-2])(?:-([1-7])([a-z]{0,8}))?_([1-6a-z-]*)$/) : null;
+  return m && validateWorkout({ rounds: Number(m[1]), work: Number(m[2]), rest: Number(m[3]), pace: PACES[Number(m[4])], grow: !!(Number(m[5] ?? 0) & 1), push: !!(Number(m[5] ?? 0) & 2), tire: Number(m[5] ?? 0) & 4 ? m[6] || true : undefined, combos: m[7] ? m[7].split("-") : [] });
 }
 
 /**
@@ -68,12 +82,12 @@ export function roundCombos(w         , round        )           {
   return w.combos.slice(Math.max(0, end - 3), end);
 }
 
-export const PREPARE = 10, WARNING = 10, PUSH = 30, TIRE = 60;
+export const PREPARE = 10, WARNING = 10, PUSH = 30;
 
 export function phases(w         )          {
   const out          = [{ kind: "prepare", round: 1, start: 0, end: PREPARE }];
   let t = PREPARE;
-  if (w.tire) out.push({ kind: "tire", round: 1, start: t, end: t += TIRE });
+  if (w.tire) out.push({ kind: "tire", round: 1, start: t, end: t += tireSeconds(w) });
   for (let round = 1; round <= w.rounds; round++) {
     out.push({ kind: "work", round, start: t, end: t += w.work });
     if (round < w.rounds) out.push({ kind: "rest", round, start: t, end: t += w.rest });

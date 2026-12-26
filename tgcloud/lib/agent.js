@@ -2,7 +2,7 @@
 // still wrong, or the model is not reachable, the workout is chosen by rules. The model never has the last word.
 // `ask` is passed in, so the tests run without a network.
 import { RULES, check, compose } from "./coach.js";
-import { validateWorkout } from "./workout.js";
+import { TIRES, validateWorkout } from "./workout.js";
 import { MOVES, PRINCIPLES } from "./rules.js";
 
 export const TOOL = {
@@ -16,7 +16,7 @@ export const TOOL = {
       rounds: { type: "integer" }, work: { type: "integer", description: "Seconds, a multiple of 30" }, rest: { type: "integer", description: "Seconds, a multiple of 10" },
       pace: { type: "string", enum: ["slow", "medium", "fast"] },
       combos: { type: "array", items: { type: "string" }, description: "4 to 12 combinations, from simple to complex" },
-      push: { type: "boolean", description: "Faster last 30 seconds of every round" }, tire: { type: "boolean", description: "A minute of non-stop fast straights and uppercuts before round one" }
+      push: { type: "boolean", description: "Faster last 30 seconds of every round" }, tire: { type: "string", description: "Optional exercises before round one, 30 s each, up to 4 different characters in order: " + Object.entries(TIRES).map(([k, v]) => `${k} ${v}`).join(", ") }
     },
     required: ["title", "why", "rounds", "work", "rest", "pace", "combos"]
   }

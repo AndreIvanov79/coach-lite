@@ -255,15 +255,16 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   // A friend opens such a link on the very first launch: consent and mode first, then the workout.
   const f = await phone();
   await f.addInitScript(() => { window.__words = []; const s = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { window.__words.push(a); return s.apply(this, a); }; });
-  await f.goto(base + "?mock&lang=ru&user=6&startapp=w1_1-30-10-2-4_12-3");
+  await f.goto(base + "?mock&lang=ru&user=6&startapp=w1_1-30-10-2-4qk_12-3");
   await f.click("role=radio[name='Русский']"); await f.click("button:has-text('Принимаю')");
   await f.click(".mode-card >> text=Self-training");
   await f.waitForSelector("h1:text('Вам прислали тренировку')");
   await shot(f, "13-from-link");
+  await f.waitForSelector("text=по 30 секунд: приседания, хуки."); await f.locator("text=по 30 секунд").scrollIntoViewIfNeeded(); await shot(f, "26-tire-setup");
   await f.click("button:text-is('Начать')");
   await f.waitForSelector("text=Приготовьтесь");
-  await f.waitForSelector(".run--tire", { timeout: 15000 }); await f.waitForSelector("text=быстрые прямые"); await shot(f, "25-tire");
-  await f.waitForSelector("text=апперкоты", { timeout: 35000 });
+  await f.waitForSelector(".run--tire", { timeout: 15000 }); await f.waitForSelector("text=приседания"); await shot(f, "25-tire");
+  await f.waitForSelector(".run__combo:text-is('хуки')", { timeout: 35000 });
   await f.waitForSelector(".run--work", { timeout: 40000 });
   await f.waitForFunction(() => /джеб – кросс|левый хук/.test(document.querySelector(".run__combo").textContent), null, { timeout: 8000 });
   await shot(f, "14-run");
@@ -331,7 +332,7 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   await p.click("button:text-is('Подобрать')");
   await p.waitForSelector("text=Понял так: Продвинутый, 30 мин, работа ног."); await p.waitForSelector("text=/отдых 1:00/"); await p.waitForSelector("text=Отдых не сокращаем");
   await p.waitForSelector("button.chip--on:has-text('Предварительное утомление')");
-  assert.equal(await p.locator(".combo:has-text('апперкот')").count(), 0); assert.ok(await p.locator(".combo:has-text('назад')").count() >= 3); await shot(p, "24-words-result");
+  assert.equal(await p.locator(".combo:has-text('апперкот')").count(), 0); assert.ok(await p.locator(".combo").filter({ hasText: /назад|шаг|разворот/ }).count() >= 3); await shot(p, "24-words-result");
   await p.evaluate(() => window.__tg.back()); await p.fill("textarea", "просто так"); await p.click("button:text-is('Подобрать')"); await p.waitForSelector("text=Текст не понял");
   await p.context().close();
 

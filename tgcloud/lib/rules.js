@@ -9,7 +9,7 @@ export const PRINCIPLES = `
 - A combination ends in balance. The cross works best after a jab. Change level (body, then head) rather than only adding punches.
 - The hand that is not punching stays at the cheekbone, its elbow covers the belly. If the guard is the problem: slow pace, one to three punches.
 - Level "amateur" is the basic set: straights to head and body, lead hook, rear uppercut, simple defenses, two or three punches ending in balance, rounds up to 2 minutes. Technique drops with fatigue, so less volume beats sloppy volume.
-- Endurance: add rounds, raise the work inside a round ("push": a faster last 30 seconds), start tired ("tire": a minute of non-stop punches before round one, not for amateurs). Shorten the rest only at the professional level.
+- Endurance: add rounds, raise the work inside a round ("push": a faster last 30 seconds), start tired ("tire": 30 to 120 seconds of exercises before round one, not for amateurs). Shorten the rest only at the professional level.
 - Level "professional" means an experienced boxer: rounds of 3 minutes with 1 minute rest, as in a bout.
 - Never promise results, never give medical or weight advice.`;
 export const MOVES = `

@@ -215,11 +215,9 @@ export const ro: Record<StringKey, string> = {
   "harder.push": "Accelerare la final de rundă",
   "harder.push.hint": "Ultimele 30 de secunde ale fiecărei runde: combinații scurte, aproape fără pauze.",
   "harder.tire": "Oboseală înainte",
-  "harder.tire.hint": "Un minut fără oprire înainte de prima rundă: 30 de secunde directe rapide, 30 de secunde upercuturi.",
+  "harder.tire.hint": "Înainte de prima rundă, câte {s} de secunde: {list}. Alege exercițiile, până la 4:",
   "run.push": "Mai repede!",
-  "run.tire": "Fără oprire",
-  "tire.uppercuts": "upercuturi",
-  "tire.hands": "directe rapide",
+  "run.tire": "Înainte de prima rundă",
   "program.bent": "Croșeu și upercut: baza",
   "find.more": "Am adăugat minute pentru mai multe runde.",
   "find.stamina.amateur": "Pentru rezistență: accelerare la finalul fiecărei runde. Pauza rămâne întreagă.",
@@ -232,5 +230,12 @@ export const ro: Record<StringKey, string> = {
   "move.pivot": "pivot",
   "program.answer": "Apărare – răspuns: baza",
   "program.feet": "Pas și lovitură",
-  "program.angle": "Unghi și pivot"
+  "program.angle": "Unghi și pivot",
+  "tire.fastStraights": "directe rapide",
+  "tire.fastUppercuts": "upercuturi",
+  "tire.fastHooks": "croșee",
+  "tire.squats": "genuflexiuni",
+  "tire.pushUps": "flotări",
+  "tire.ropeSkips": "sărituri ca la coardă",
+  "tire.burpees": "burpees"
 };

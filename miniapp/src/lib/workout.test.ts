@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PROGRAMS, WARNING, clock, decodeWorkout, doneBy, encodeWorkout, phases, program, roundCalls, roundCombos, MOVE_KEYS, totalSeconds, validateWorkout, type ProgramId, type Workout } from "./workout.ts";
+import { TIRES, TIRE_KEYS, tireAt, PROGRAMS, WARNING, clock, decodeWorkout, doneBy, encodeWorkout, phases, program, roundCalls, roundCombos, MOVE_KEYS, totalSeconds, validateWorkout, type ProgramId, type Workout } from "./workout.ts";
 import { word } from "./player.ts";
 import { addSession, loadSaved, loadSessions, saveWorkout, removeWorkout, week } from "./trainlog.ts";
 import { LIMITS, Store, browserKV, memoryKV } from "./cloud.ts";
@@ -20,8 +20,12 @@ test("phases: get ready, rounds with rest between them, no rest at the end", () 
   const w = { ...program("timer"), rounds: 3, work: 60, rest: 30 };
   assert.deepEqual(phases(w).map(p => p.kind), ["prepare", "work", "rest", "work", "rest", "work"]);
   assert.equal(totalSeconds(w), 10 + 180 + 60);
-  const hard = { ...w, push: true, tire: true };
+  const hard = { ...w, push: true, tire: "qf" };
   assert.deepEqual(phases(hard).map(p => p.kind), ["prepare", "tire", "work", "rest", "work", "rest", "work"]); assert.deepEqual(decodeWorkout(encodeWorkout(hard)), hard);
+  // The words follow the exercises of this very workout, in its order; nothing is fixed.
+  assert.deepEqual([0, 29.9, 30, 59, 75].map(t => tireAt(hard, t)), ["squats", "squats", "fastStraights", "fastStraights", "fastStraights"]);
+  assert.equal(tireAt({ ...hard, tire: "b" }, 45), "burpees"); assert.equal(phases({ ...hard, tire: "qfb" })[1].end, 10 + 90);
+  assert.equal(decodeWorkout("w1_3-60-30-1-4_12")!.tire, "fu", "links of the first version"); assert.equal(validateWorkout({ ...w, tire: "zz" })!.tire, undefined); assert.equal(validateWorkout({ ...w, tire: "ff" })!.tire, undefined);
   assert.deepEqual(doneBy(hard, 70), { rounds: 0, seconds: 0 });
   assert.deepEqual(doneBy(w, 5), { rounds: 0, seconds: 0 });
   assert.deepEqual(doneBy(w, 100 + 15), { rounds: 1, seconds: 75 });
@@ -77,7 +81,7 @@ test("a southpaw hears the other hand; every word is recorded in every language"
   assert.equal(word("3", "numbers", true), "n3"); assert.equal(word("s", "numbers", false), "slip");
   for (const [lang, places] of Object.entries(voices as Record<string, Record<string, number[]>>)) {
     for (const m of "123456abhisdolrp") for (const style of ["names", "numbers"] as const) for (const south of [false, true]) assert.ok(places[word(m as "1", style, south)]?.[1] > .1, lang + " " + m);
-    for (const id of ["ready", "work", "rest", "ten", "done", "push", "fastHands", "fastUppercuts"]) assert.ok(places[id]?.[1] > .1, lang + " " + id);
+    for (const id of ["ready", "work", "rest", "ten", "done", "push", ...TIRE_KEYS.map(k => TIRES[k])]) assert.ok(places[id]?.[1] > .1, lang + " " + id);
   }
 });
 test("finished workouts: added up by calendar week, old ones give way when the key is full", async () => {

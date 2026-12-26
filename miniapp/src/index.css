@@ -150,3 +150,4 @@ textarea.input { width: 100%; flex: none; resize: vertical; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips .chip { padding: 11px 15px; }
 .run--tire { background: #8a5a12; }
+.chips .chip--small { padding: 9px 12px; font-size: 13px; }
