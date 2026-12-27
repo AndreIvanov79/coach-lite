@@ -727,6 +727,15 @@
     "en": "Elbow leaves the belly open",
     "ro": "Cotul lasă abdomenul descoperit"
    }
+  },
+  "handsLow": {
+   "unit": "pct",
+   "digits": 0,
+   "name": {
+    "ru": "Рука низко между ударами",
+    "en": "Hand low between punches",
+    "ro": "Mâna jos între lovituri"
+   }
   }
  },
  "units": {
@@ -1003,9 +1012,9 @@
   },
   "guard_kept": {
    "title": {
-    "ru": "Руки у лица",
-    "en": "Hands at the face",
-    "ro": "Mâinile la față"
+    "ru": "Между ударами руки у лица",
+    "en": "Between punches the hands are at the face",
+    "ro": "Între lovituri mâinile sunt la față"
    },
    "tone": "good"
   },
@@ -1187,9 +1196,9 @@
   },
   "guard_unseen": {
    "title": {
-    "ru": "Защиту при ударе оценить не удалось",
-    "en": "The guard could not be judged",
-    "ro": "Garda nu a putut fi evaluată"
+    "ru": "Защиту в момент удара не видно",
+    "en": "The guard at the punch is not seen",
+    "ro": "Garda la lovitură nu se vede"
    },
    "tone": "info"
   },
