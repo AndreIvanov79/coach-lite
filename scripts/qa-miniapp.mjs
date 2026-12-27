@@ -320,7 +320,7 @@ for (const [app, sport, name] of [["gym", "fitness", "Fitness Coach"], ["rg", "r
   await p.click("role=radio[name='Русский']"); await p.waitForSelector("text=" + name + " хранит ваши данные");
   await p.click("text=Политика конфиденциальности"); assert.equal(new URL((await opened(p)).at(-1).url).pathname, "/privacy.html");
   await p.click("button:has-text('Принимаю')"); await p.click(".mode-card >> text=Self-training");
-  await p.waitForSelector(".header__title:text-is('" + name + "')"); await p.waitForTimeout(250); await shot(p, "30-home-" + app);
+  await p.waitForSelector(".header__title:text-is('" + name + "')"); assert.match(bots[app], /^[a-z][a-z0-9_]{1,28}bot$/); await p.waitForTimeout(250); await shot(p, "30-home-" + app);
   await p.click("button:text-is('Новый разбор')");
   assert.equal((await opened(p)).at(-1).url, "https://andreivanov79.github.io/Sport-coach-browser/" + sport + "/#coach=1&ret=" + (bots[app] ?? bots.general) + "&l=ru", "straight to its analyzer");
   await p.click("button.train-card");

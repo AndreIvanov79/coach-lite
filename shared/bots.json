@@ -1,6 +1,6 @@
 {
   "general": "coach_desk_lite_bot",
-  "boxing": null,
-  "gym": null,
-  "rg": null
+  "boxing": "fighting_technique_analyzer_bot",
+  "gym": "fitnessgymtechnique_analyzer_bot",
+  "rg": "rhythmic_gymnastic_analyzer_bot"
 }

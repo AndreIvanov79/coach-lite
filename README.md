@@ -32,7 +32,7 @@ npm run dictionary     # rebuild shared/dictionary.json (names, units, tones) fr
 ```
 
 **One app per sport.** The build also writes `/boxing/`, `/gym/` and `/rg/` (`miniapp/vite.config.ts`): small pages that
-use the same files and say which app they are (`miniapp/src/lib/app.ts`). Each is meant for a bot of its own: its name, no
+use the same files and say which app they are (`miniapp/src/lib/app.ts`). Each has a bot of its own (@fighting_technique_analyzer_bot, @fitnessgymtechnique_analyzer_bot, @rhythmic_gymnastic_analyzer_bot): its name, no
 question about the sport, its analyzer; combinations, dictation and programs only in boxing, a plain interval timer in the
 others. Bot names are in `shared/bots.json`; while one is `null`, links and the way back from the analyzer use the general bot.
 A new bot must also be added to `RETURN_TARGETS` in the analyzer (`src/handoff/targets.ts`). Data is separate for every bot.

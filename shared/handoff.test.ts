@@ -87,3 +87,7 @@ test("the analyzer's copies are identical", { skip: !copies && "sport-coach-brow
     assert.equal(readFileSync(new URL(file, copies), "utf8"), readFileSync(new URL("./" + file, import.meta.url), "utf8"), file + " differs: copy shared/" + file + " to sport-coach-browser/src/handoff/");
   }
 });
+test("the analyzer may return to every bot of ours", { skip: !copies && "sport-coach-browser not found (set ANALYZER_DIR)" }, () => {
+  const bots = Object.values(JSON.parse(readFileSync(new URL("./bots.json", import.meta.url), "utf8")) as Record<string, string | null>).filter(b => b !== null), targets = readFileSync(new URL("targets.ts", copies), "utf8");
+  for (const bot of bots) assert.ok(targets.includes('"' + bot + '"'), bot + " is missing in src/handoff/targets.ts of the analyzer");
+});
