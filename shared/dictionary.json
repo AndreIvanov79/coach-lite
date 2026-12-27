@@ -1307,6 +1307,22 @@
     "ro": "Concluzii după loviturile clar vizibile"
    },
    "tone": "info"
+  },
+  "shallow_squat": {
+   "title": {
+    "ru": "Присед неглубокий",
+    "en": "The squat is shallow",
+    "ro": "Genuflexiunea este puțin adâncă"
+   },
+   "tone": "attention"
+  },
+  "squat_depth": {
+   "title": {
+    "ru": "Присед до параллели",
+    "en": "Squat to parallel",
+    "ro": "Genuflexiune până la paralel"
+   },
+   "tone": "good"
   }
  }
 }
