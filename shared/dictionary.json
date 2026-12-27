@@ -32,6 +32,10 @@
     "better": "up",
     "step": 10
    },
+   "fullReps": {
+    "better": "up",
+    "step": 10
+   },
    "hold": {
     "better": "up",
     "step": 2
@@ -79,9 +83,9 @@
    "ro": "Detectare automată"
   },
   "fitness.squat": {
-   "ru": "Приседания",
-   "en": "Squats",
-   "ro": "Genuflexiuni"
+   "ru": "Приседания до параллели",
+   "en": "Squats to parallel",
+   "ro": "Genuflexiuni până la paralel"
   },
   "fitness.lunge": {
    "ru": "Выпады и сплит-приседы",
@@ -437,6 +441,16 @@
    "ru": "Подъёмы на носки",
    "en": "Calf raise",
    "ro": "Ridicări pe vârfuri"
+  },
+  "fitness.squat_full": {
+   "ru": "Приседания в полную глубину",
+   "en": "Full-depth squats",
+   "ro": "Genuflexiuni complete"
+  },
+  "squat_full": {
+   "ru": "Присед в полную глубину",
+   "en": "Full-depth squat",
+   "ro": "Genuflexiune completă"
   }
  },
  "scalars": {
@@ -825,6 +839,15 @@
     "ru": "Приседы до параллели",
     "en": "Squats to parallel",
     "ro": "Genuflexiuni până la paralel"
+   }
+  },
+  "fullReps": {
+   "unit": "pct",
+   "digits": 0,
+   "name": {
+    "ru": "Приседы в полную глубину",
+    "en": "Full-depth squats",
+    "ro": "Genuflexiuni complete"
    }
   }
  },
@@ -1321,6 +1344,22 @@
     "ru": "Присед до параллели",
     "en": "Squat to parallel",
     "ro": "Genuflexiune până la paralel"
+   },
+   "tone": "good"
+  },
+  "not_full_squat": {
+   "title": {
+    "ru": "Присед не до полной глубины",
+    "en": "Not a full-depth squat",
+    "ro": "Genuflexiunea nu este completă"
+   },
+   "tone": "attention"
+  },
+  "full_squat": {
+   "title": {
+    "ru": "Полная глубина",
+    "en": "Full depth",
+    "ro": "Adâncime completă"
    },
    "tone": "good"
   }

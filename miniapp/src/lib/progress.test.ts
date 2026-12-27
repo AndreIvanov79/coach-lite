@@ -62,7 +62,7 @@ test("every figure and finding a real summary can carry has a readable name", as
   assert.equal(findingTitle("guard_drop", "en"), "Rear hand drops while striking");
   assert.equal(findingTone("guard_drop"), "attention");
   assert.equal(exerciseName({ s: "b", e: "bag" }, "ru"), "Работа на мешке");
-  assert.equal(exerciseName({ s: "f", e: "squat" }, "en"), "Squats", "the picked exercise wins over the recognised one");
+  assert.equal(exerciseName({ s: "f", e: "squat" }, "en"), "Squats to parallel", "the picked exercise wins over the recognised one");
   assert.equal(exerciseName({ s: "b", e: "auto" }, "en"), null);
 });
 
