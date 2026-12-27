@@ -61,6 +61,10 @@ export async function removeSelf(store: Store, id: string): Promise<boolean> {
   return false;
 }
 
+/** The analysis of the same sport and exercise right before this one. */
+export const previous = (items: Summary[], of: Summary): Summary | null =>
+  items.filter(s => s.s === of.s && s.e === of.e && s.id !== of.id && s.t < of.t).sort((a, b) => b.t - a.t)[0] ?? null;
+
 /** One figure over time for the same sport and exercise, oldest first: the progress chart. */
 export function series(items: Summary[], of: Pick<Summary, "s" | "e">, figure: string): { t: number; value: number; id: string }[] {
   return items.filter(s => s.s === of.s && s.e === of.e && typeof s.k[figure] === "number")

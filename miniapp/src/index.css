@@ -100,6 +100,10 @@ p { margin: 0; }
 .figure--on { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .figure__value { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .item { align-items: center; }
+.figure__side { display: flex; flex-direction: column; align-items: flex-end; }
+.figure__change { font-size: 12px; white-space: nowrap; opacity: .75; }
+.figure__change--better { color: #3fae5a; opacity: 1; }
+.figure__change--worse { color: #d9603b; opacity: 1; }
 .item__body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .item__meta { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chart-card { gap: 6px; }

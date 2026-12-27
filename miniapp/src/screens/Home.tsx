@@ -3,7 +3,7 @@ import { BOXING, SPORT } from "../lib/app.ts";
 import type { Mode } from "../lib/profile.ts";
 import type { Summary } from "../../../shared/summary.ts";
 import { week, type Session } from "../lib/trainlog.ts";
-import { figureName, findingTone, formatFigure, isCount } from "../lib/dictionary.ts";
+import { findingTitle, findingTone } from "../lib/dictionary.ts";
 import { summaryDate, summaryTitle } from "../components/SummaryView.tsx";
 
 export function Home({ mode, items, sessions, onTrain, onNewAnalysis, onOpen }: { mode: Mode; items: Summary[] | null; sessions: Session[]; onTrain: () => void; onNewAnalysis: () => void; onOpen: (id: string) => void }) {
@@ -39,14 +39,14 @@ export function Home({ mode, items, sessions, onTrain, onNewAnalysis, onOpen }: 
             <p className="hint">{t("home.total", { n: items.length })}</p>
             <div className="list">
               {items.map(s => {
-                const top = Object.entries(s.k).filter(([id]) => !isCount(id)).slice(0, 2);
+                const main = s.f.find(c => findingTone(c) === "attention") ?? s.f[0];
                 const tone = s.f.map(findingTone).includes("attention") ? "attention" : s.f.length ? findingTone(s.f[0]) : "info";
                 return (
                   <button key={s.id} className="row item" onClick={() => onOpen(s.id)}>
                     <span className={"dot dot--" + tone} aria-hidden="true" />
                     <span className="item__body">
                       <span className="row__title">{summaryTitle(s, lang, t)}{s.n !== null && s.s !== "b" ? " · " + s.n : ""}</span>
-                      <span className="hint item__meta">{summaryDate(s, lang, false)}{top.map(([id, v]) => " · " + figureName(id, lang) + " " + formatFigure(id, v, lang)).join("")}</span>
+                      <span className="hint item__meta">{summaryDate(s, lang, false)}{main ? " · " + findingTitle(main, lang) : ""}</span>
                     </span>
                     <span className="row__chevron" aria-hidden="true">›</span>
                   </button>

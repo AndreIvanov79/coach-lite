@@ -1,5 +1,77 @@
 {
  "source": "sport-coach-browser",
+ "key": {
+  "boxing": {
+   "guardDrops": {
+    "better": "down",
+    "step": 10
+   },
+   "handsLow": {
+    "better": "down",
+    "step": 10
+   },
+   "elbowOpen": {
+    "better": "down",
+    "step": 10
+   },
+   "fullStraights": {
+    "better": "up",
+    "step": 10
+   },
+   "punchSpeed": {
+    "better": "up",
+    "step": 150
+   }
+  },
+  "fitness": {
+   "reps": {
+    "better": "up",
+    "step": 1
+   },
+   "deepReps": {
+    "better": "up",
+    "step": 10
+   },
+   "hold": {
+    "better": "up",
+    "step": 2
+   },
+   "cycleTime": {
+    "better": null,
+    "step": 0.3
+   },
+   "lrAsymmetry": {
+    "better": "down",
+    "step": 5
+   }
+  },
+  "rg": {
+   "maxSplit": {
+    "better": "up",
+    "step": 5
+   },
+   "maxLegLift": {
+    "better": "up",
+    "step": 5
+   },
+   "longestBalance": {
+    "better": "up",
+    "step": 0.3
+   },
+   "rotationTurns": {
+    "better": "up",
+    "step": 0.5
+   },
+   "dBody": {
+    "better": "up",
+    "step": 0.1
+   },
+   "eDeductions": {
+    "better": "down",
+    "step": 0.1
+   }
+  }
+ },
  "exercises": {
   "fitness.auto": {
    "ru": "Автоопределение",
@@ -426,18 +498,18 @@
    "unit": "deg",
    "digits": 0,
    "name": {
-    "ru": "Выпрямление руки в прямых",
-    "en": "Arm extension on straights",
-    "ro": "Întinderea brațului la directe"
+    "ru": "Угол локтя в прямых",
+    "en": "Elbow angle on straights",
+    "ro": "Unghiul cotului la directe"
    }
   },
   "punchSpeed": {
    "unit": "dps",
    "digits": 0,
    "name": {
-    "ru": "Скорость выпрямления руки",
-    "en": "Arm extension speed",
-    "ro": "Viteza de întindere a brațului"
+    "ru": "Самый быстрый джеб или кросс",
+    "en": "The fastest jab or cross",
+    "ro": "Cel mai rapid jab sau cross"
    }
   },
   "rotationBest": {
@@ -445,7 +517,7 @@
    "digits": 0,
    "name": {
     "ru": "Разворот плеч",
-    "en": "Shoulder rotation",
+    "en": "Shoulder turn",
     "ro": "Rotația umerilor"
    }
   },
@@ -471,18 +543,18 @@
    "unit": "count",
    "digits": 0,
    "name": {
-    "ru": "Полные циклы",
-    "en": "Complete cycles",
-    "ro": "Cicluri complete"
+    "ru": "Повторы",
+    "en": "Reps",
+    "ro": "Repetări"
    }
   },
   "cycleTime": {
    "unit": "s",
    "digits": 2,
    "name": {
-    "ru": "Длительность цикла",
-    "en": "Cycle duration",
-    "ro": "Durata ciclului"
+    "ru": "Один повтор",
+    "en": "One rep",
+    "ro": "O repetare"
    }
   },
   "towardTime": {
@@ -561,9 +633,9 @@
    "unit": "deg",
    "digits": 0,
    "name": {
-    "ru": "Асимметрия сторон",
-    "en": "Left–right asymmetry",
-    "ro": "Asimetrie stânga–dreapta"
+    "ru": "Разница левой и правой стороны",
+    "en": "Left and right difference",
+    "ro": "Diferența stânga-dreapta"
    }
   },
   "hipAsymmetry": {
@@ -651,36 +723,36 @@
    "unit": "turns",
    "digits": 1,
    "name": {
-    "ru": "Обороты во вращениях",
-    "en": "Rotation turns",
-    "ro": "Rotiri"
+    "ru": "Обороты",
+    "en": "Turns",
+    "ro": "Rotiri complete"
    }
   },
   "maxSplit": {
    "unit": "deg",
    "digits": 0,
    "name": {
-    "ru": "Максимальное раскрытие ног",
-    "en": "Maximum leg opening",
-    "ro": "Deschiderea maximă a picioarelor"
+    "ru": "Самый широкий шпагат",
+    "en": "Widest split",
+    "ro": "Cea mai largă sfoară"
    }
   },
   "maxLegLift": {
    "unit": "deg",
    "digits": 0,
    "name": {
-    "ru": "Максимальный подъём ноги",
-    "en": "Maximum leg lift",
-    "ro": "Ridicarea maximă a piciorului"
+    "ru": "Самый высокий подъём ноги",
+    "en": "Highest leg lift",
+    "ro": "Cea mai înaltă ridicare a piciorului"
    }
   },
   "maxTrunk": {
    "unit": "deg",
    "digits": 0,
    "name": {
-    "ru": "Максимальный наклон / прогиб",
-    "en": "Maximum inclination / bend",
-    "ro": "Înclinare / arcuire maximă"
+    "ru": "Самый глубокий наклон или прогиб",
+    "en": "Deepest bend",
+    "ro": "Cea mai adâncă aplecare"
    }
   },
   "longestBalance": {
@@ -705,27 +777,27 @@
    "unit": "points",
    "digits": 2,
    "name": {
-    "ru": "E: наблюдаемые сбавки",
-    "en": "E: observed deductions",
-    "ro": "E: penalizări observate"
+    "ru": "E: заметные сбавки",
+    "en": "E: visible deductions",
+    "ro": "E: penalizări vizibile"
    }
   },
   "guardDrops": {
    "unit": "pct",
    "digits": 0,
    "name": {
-    "ru": "Защита падает при ударе",
-    "en": "Guard drops while striking",
-    "ro": "Garda cade la lovitură"
+    "ru": "Рука падает, когда бьёт другая",
+    "en": "Hand drops while the other one punches",
+    "ro": "Mâna cade când lovește cealaltă"
    }
   },
   "elbowOpen": {
    "unit": "pct",
    "digits": 0,
    "name": {
-    "ru": "Локоть открывает живот при ударе",
-    "en": "Elbow leaves the belly open",
-    "ro": "Cotul lasă abdomenul descoperit"
+    "ru": "Живот открыт во время удара",
+    "en": "Belly open during a punch",
+    "ro": "Abdomenul descoperit la lovitură"
    }
   },
   "handsLow": {
@@ -735,6 +807,24 @@
     "ru": "Рука низко между ударами",
     "en": "Hand low between punches",
     "ro": "Mâna jos între lovituri"
+   }
+  },
+  "fullStraights": {
+   "unit": "pct",
+   "digits": 0,
+   "name": {
+    "ru": "Прямые до конца",
+    "en": "Straights thrown to the end",
+    "ro": "Directe duse până la capăt"
+   }
+  },
+  "deepReps": {
+   "unit": "pct",
+   "digits": 0,
+   "name": {
+    "ru": "Приседы до параллели",
+    "en": "Squats to parallel",
+    "ro": "Genuflexiuni până la paralel"
    }
   }
  },
@@ -964,9 +1054,9 @@
   },
   "no_cycles": {
    "title": {
-    "ru": "Полный цикл не подтверждён",
-    "en": "No complete cycle confirmed",
-    "ro": "Niciun ciclu complet confirmat"
+    "ru": "Повторы не распознаны",
+    "en": "No reps recognised",
+    "ro": "Nu s-au recunoscut repetări"
    },
    "tone": "info"
   },
@@ -1028,9 +1118,9 @@
   },
   "incomplete_extension": {
    "title": {
-    "ru": "Неполное разгибание в прямых",
-    "en": "Straight punches not fully extended",
-    "ro": "Directele nu sunt extinse complet"
+    "ru": "Прямые не доходят до конца",
+    "en": "Straights are not thrown to the end",
+    "ro": "Directele nu ajung până la capăt"
    },
    "tone": "attention"
   },
@@ -1044,7 +1134,7 @@
   },
   "fast_full_punches": {
    "title": {
-    "ru": "Быстрые прямые с полным разгибанием",
+    "ru": "Быстрые прямые с полным выпрямлением",
     "en": "Fast, fully extended straights",
     "ro": "Directe rapide, complet extinse"
    },

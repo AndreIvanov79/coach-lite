@@ -129,9 +129,9 @@ console.log("offline: queued, shown, sent when back online and after a restart")
 
 // A summary from the analyzer arrives in the Romanian Coach session: preview, nothing saved without a tap.
 const boxing = (id, minute, values) => encodeSummary(toSummary({ id, sport: "boxing", exercise: "bag", createdAt: new Date(Date.UTC(2026, 10, 11, 10, minute)), duration: 20.9, coverage: 1, count: values[0],
-  scalars: [{ id: "strikes", value: values[0] }, { id: "guardAtStrike", value: values[1], digits: 2 }, { id: "extension", value: values[2], digits: 0 }],
+  scalars: [{ id: "guardDrops", value: values[1], digits: 0 }, { id: "fullStraights", value: values[2], digits: 0 }, { id: "rotationBest", value: 50, digits: 0 }],
   findings: [{ code: "guard_drop", kind: "fault", tone: "attention", focus: true }, { code: "strong_rotation", kind: "strength", tone: "good" }] }, values[3] ? { athlete: values[3] } : {})).then(e => e.param);
-await page.goto(base + "?mock&lang=ru&platform=android&startapp=" + await boxing("3f2a9c4e-8b1d-4e6f-9a2b-7c5d1e0f4a6b", 33, [24, -0.35, 172]));
+await page.goto(base + "?mock&lang=ru&platform=android&startapp=" + await boxing("3f2a9c4e-8b1d-4e6f-9a2b-7c5d1e0f4a6b", 33, [24, 35, 90]));
 await page.waitForSelector("h1:text('Analiză primită')");
 assert.doesNotMatch(await page.textContent(".summary"), /Lovituri: 24/, "punches are not counted for the person");
 assert.ok(await backVisible(page));
@@ -145,25 +145,26 @@ console.log("summary from the analyzer: preview only; damaged link refused");
 // My progress (new user, Russian): the first summary arrives before setup, is saved, a second one makes a chart.
 {
   const p = await phone();
-  const first = await boxing("a1111111-1111-4111-8111-111111111111", 10, [18, -0.52, 158]);
+  const first = await boxing("a1111111-1111-4111-8111-111111111111", 10, [18, 52, 58]);
   await p.goto(base + "?mock&lang=ru&platform=android&user=3&startapp=" + first);
   await p.click("role=radio[name='Русский']"); await p.click("button:has-text('Принимаю')");
   await p.click(".mode-card >> text=Self-training");
   await p.waitForSelector("h1:text('Получен разбор')");
   const text = await p.textContent(".screen");
-  for (const s of ["Работа на мешке", "Вторая рука опускается при ударе", "Корпус вкладывается в удар", "Гард второй руки при ударе", "−0,52 × торс", "158°"]) assert.ok(text.includes(s), "shows " + s);
+  for (const s of ["Работа на мешке", "Вторая рука опускается при ударе", "Корпус вкладывается в удар", "Рука падает, когда бьёт другая", "52%", "58%"]) assert.ok(text.includes(s), "shows " + s);
   await shot(p, "7-received");
   await p.click("button:has-text('Сохранить в «Мой прогресс»')");
   await p.click("button:has-text('Открыть')");
   await p.waitForSelector("text=График появится, когда будет хотя бы два разбора");
-  await p.goto(base + "?mock&lang=ru&platform=android&user=3&startapp=" + await boxing("b2222222-2222-4222-8222-222222222222", 50, [26, -0.21, 171]));
+  await p.goto(base + "?mock&lang=ru&platform=android&user=3&startapp=" + await boxing("b2222222-2222-4222-8222-222222222222", 50, [26, 21, 60]));
   await p.click("button:has-text('Сохранить в «Мой прогресс»')");
   await p.click("button:has-text('Открыть')");
   await p.waitForSelector("svg.chart");
   assert.equal(await p.locator("svg.chart circle").count(), 2);
-  assert.match(await p.textContent(".chart-card h3"), /Гард второй руки при ударе/);
-  await p.click("button.figure:has-text('Разгибание локтя при ударе')");
-  assert.match(await p.textContent(".chart-card h3"), /Разгибание локтя/);
+  assert.match(await p.textContent(".chart-card h3"), /Рука падает, когда бьёт другая/);
+  assert.match(await p.textContent(".summary ~ .group .list, .list"), /лучше, было 52%/); assert.match(await p.textContent(".screen"), /как раньше/); assert.doesNotMatch(await p.textContent(".screen"), /Разворот плеч/);
+  await p.click("button.figure:has-text('Прямые до конца')");
+  assert.match(await p.textContent(".chart-card h3"), /Прямые до конца/);
   await p.evaluate(() => scrollTo(0, 0));
   await shot(p, "8-detail-chart");
   await p.evaluate(() => window.__tg.back());
@@ -172,7 +173,7 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   // The same link again: already saved. An athlete's summary: not saved until athletes exist.
   await p.goto(base + "?mock&lang=ru&user=3&startapp=" + first);
   await p.waitForSelector("text=Этот разбор уже сохранён.");
-  await p.goto(base + "?mock&lang=ru&user=3&startapp=" + await boxing("c3333333-3333-4333-8333-333333333333", 55, [20, -0.3, 165, "Ab12Cd34"]));
+  await p.goto(base + "?mock&lang=ru&user=3&startapp=" + await boxing("c3333333-3333-4333-8333-333333333333", 55, [20, 30, 65, "Ab12Cd34"]));
   await p.waitForSelector("text=Это разбор для ученика");
   assert.equal(await p.locator("button:has-text('Сохранить')").count(), 0);
   // Delete one.

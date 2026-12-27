@@ -31,6 +31,8 @@ for (const m of code.matchAll(/scalar\("([A-Za-z]+)",[^;]*?,\s*"([a-z]+)"(?:,\s*
   if (scalars[id] || !dict.en["s." + id]) continue;
   scalars[id] = { unit, digits: digits === undefined ? 1 : Number(digits), name: pick("s." + id) };
 }
+// The figures people work with, in this order, with the way to go and the change worth naming; the rest stays in the report.
+const { KEY_FIGURES: key } = await import(pathToFileURL(path.join(root, "src/core/keys.ts")).href);
 const units = {};
 for (const u of new Set(Object.values(scalars).map(s => s.unit))) units[u] = pick("u." + u);
 
@@ -75,7 +77,7 @@ for (const key of Object.keys(dict.en)) {
 // Summaries saved earlier may carry figures and findings the analyzer no longer has: their names stay.
 const file = new URL("../shared/dictionary.json", import.meta.url);
 const old = JSON.parse(await fs.readFile(file, "utf8").catch(() => "{}"));
-const out = { source: "sport-coach-browser", exercises: { ...old.exercises, ...exercises }, scalars: { ...old.scalars, ...scalars }, units: { ...old.units, ...units }, findings: { ...old.findings, ...findings } };
+const out = { source: "sport-coach-browser", key, exercises: { ...old.exercises, ...exercises }, scalars: { ...old.scalars, ...scalars }, units: { ...old.units, ...units }, findings: { ...old.findings, ...findings } };
 await fs.writeFile(file, JSON.stringify(out, null, 1) + "\n");
 console.log(`shared/dictionary.json: ${Object.keys(exercises).length} exercises, ${Object.keys(scalars).length} figures, ${Object.keys(findings).length} findings` +
   (unnamed.length ? `; left out (titles need numbers): ${unnamed.join(", ")}` : ""));
