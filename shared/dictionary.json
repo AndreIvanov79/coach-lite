@@ -1076,11 +1076,11 @@
   },
   "head_moves": {
    "title": {
-    "ru": "Голова работает",
-    "en": "Head movement present",
-    "ro": "Capul lucrează"
+    "ru": "Голова уходит с линии",
+    "en": "The head leaves the line",
+    "ro": "Capul iese de pe linie"
    },
-   "tone": "info"
+   "tone": "good"
   },
   "no_strikes": {
    "title": {
