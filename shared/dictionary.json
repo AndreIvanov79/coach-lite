@@ -426,18 +426,18 @@
    "unit": "deg",
    "digits": 0,
    "name": {
-    "ru": "Разгибание локтя при ударе",
-    "en": "Elbow extension at strike",
-    "ro": "Extensia cotului la lovitură"
+    "ru": "Выпрямление руки в прямых",
+    "en": "Arm extension on straights",
+    "ro": "Întinderea brațului la directe"
    }
   },
   "punchSpeed": {
    "unit": "dps",
    "digits": 0,
    "name": {
-    "ru": "Скорость разгибания",
-    "en": "Extension speed",
-    "ro": "Viteza de extensie"
+    "ru": "Скорость выпрямления руки",
+    "en": "Arm extension speed",
+    "ro": "Viteza de întindere a brațului"
    }
   },
   "rotationBest": {
@@ -1045,7 +1045,7 @@
   "fast_full_punches": {
    "title": {
     "ru": "Быстрые прямые с полным разгибанием",
-    "en": "Fast, fully extended punches",
+    "en": "Fast, fully extended straights",
     "ro": "Directe rapide, complet extinse"
    },
    "tone": "good"
