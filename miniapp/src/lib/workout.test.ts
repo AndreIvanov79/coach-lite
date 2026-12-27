@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TIRES, TIRE_KEYS, tireAt, PROGRAMS, WARNING, clock, decodeWorkout, doneBy, encodeWorkout, phases, program, roundCalls, roundCombos, MOVE_KEYS, totalSeconds, validateWorkout, type ProgramId, type Workout } from "./workout.ts";
+import { INTERVALS, MOVE_KEYS, PROGRAMS, TIRES, TIRE_KEYS, WARNING, clock, decodeWorkout, doneBy, encodeWorkout, interval, phases, program, roundCalls, roundCombos, tireAt, totalSeconds, type ProgramId, type Workout, validateWorkout } from "./workout.ts";
 import { word } from "./player.ts";
 import { addSession, loadSaved, loadSessions, saveWorkout, removeWorkout, week } from "./trainlog.ts";
 import { LIMITS, Store, browserKV, memoryKV } from "./cloud.ts";
@@ -13,7 +13,7 @@ test("a workout survives the link and fits Telegram's startapp", () => {
   assert.ok(encodeWorkout(big).length <= 512); assert.deepEqual(decodeWorkout(encodeWorkout(big)), big);
 });
 test("handmade links are refused", () => {
-  for (const p of ["w1_", "w1_99-120-60-1_12", "w1_6-120-60-1_12z", "w1_6-120-60-1_123456123", "w1_6-120-60-1_12-", "w1_6-10-60-1_", "w1_6-120-60-3_12", "w1_6-120-60-1_" + "12-".repeat(300) + "1"]) assert.equal(decodeWorkout(p), null, p);
+  for (const p of ["w1_", "w1_99-120-60-1_12", "w1_6-120-60-1_12z", "w1_6-120-60-1_123456123", "w1_6-120-60-1_12-", "w1_6-5-60-1_", "w1_6-120-60-3_12", "w1_6-120-60-1_" + "12-".repeat(300) + "1"]) assert.equal(decodeWorkout(p), null, p);
   assert.equal(validateWorkout({ rounds: 1.5, work: 60, rest: 30, pace: "fast", combos: [] }), null);
 });
 test("phases: get ready, rounds with rest between them, no rest at the end", () => {
@@ -105,4 +105,10 @@ test("own workouts: the same name replaces, delete removes the key", async () =>
   const full = Array.from({ length: 10 }, (_, i) => ({ name: "Очень длинное название тренировки номер" + i, w: { rounds: 15, work: 300, rest: 120, pace: "medium" as const, combos: Array.from({ length: 20 }, (_, k) => "1234561" + (k % 6 + 1)) } }));
   for (const x of full) await saveWorkout(store, x);
   assert.equal((await loadSaved(store)).length, 10);
+});
+
+test("interval timer: short pieces are fine without combinations, a boxing workout keeps its limits", () => {
+  for (const list of Object.values(INTERVALS)) for (const v of Object.values(list)) { const w = interval(v); assert.deepEqual(decodeWorkout(encodeWorkout(w)), w); }
+  assert.equal(phases(interval([8, 20, 10])).filter(p => p.kind === "work").length, 8);
+  assert.equal(validateWorkout({ ...interval([8, 20, 10]), combos: ["12"] }), null); assert.equal(validateWorkout({ ...interval([8, 5, 10]) }), null);
 });

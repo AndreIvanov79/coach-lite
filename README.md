@@ -31,6 +31,12 @@ npm run qa             # browser check of every screen with the stand-in; screen
 npm run dictionary     # rebuild shared/dictionary.json (names, units, tones) from ../../sport-coach-browser
 ```
 
+**One app per sport.** The build also writes `/boxing/`, `/gym/` and `/rg/` (`miniapp/vite.config.ts`): small pages that
+use the same files and say which app they are (`miniapp/src/lib/app.ts`). Each is meant for a bot of its own: its name, no
+question about the sport, its analyzer; combinations, dictation and programs only in boxing, a plain interval timer in the
+others. Bot names are in `shared/bots.json`; while one is `null`, links and the way back from the analyzer use the general bot.
+A new bot must also be added to `RETURN_TARGETS` in the analyzer (`src/handoff/targets.ts`). Data is separate for every bot.
+
 Publishing: `deploy/github-pages.yml` (copy to `.github/workflows/pages.yml`) builds and publishes
 `miniapp/dist` on GitHub Pages; that URL is the bot's Main Mini App in BotFather.
 

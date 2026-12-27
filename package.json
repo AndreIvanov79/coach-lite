@@ -1,6 +1,6 @@
 {
   "name": "coach-lite",
-  "version": "0.8.4",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "description": "Coach Desk Lite: Telegram Mini App for coaches with on-device video analysis. See SPEC.md.",

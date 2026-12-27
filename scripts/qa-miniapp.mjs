@@ -8,6 +8,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { toSummary, encodeSummary } from "../shared/summary.ts";
+const bots = JSON.parse(await fs.readFile("shared/bots.json", "utf8"));
 
 const arg = (name, fallback) => { const i = process.argv.indexOf("--" + name); return i > 0 ? process.argv[i + 1] : fallback; };
 const dist = path.resolve("miniapp/dist"), out = path.resolve(arg("out", "artifacts/miniapp"));
@@ -311,6 +312,31 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   await p.context().close();
   console.log("workout: programs, own combinations, voice, pause, log, links to a chat and back");
 }
+
+// One app per sport: its name, no question about the sport, the way to its analyzer; a plain interval timer outside boxing.
+for (const [app, sport, name] of [["gym", "fitness", "Fitness Coach"], ["rg", "rg", "Rhythm Coach"], ["boxing", "boxing", "Boxing Coach"]]) {
+  const p = await phone(), got = []; p.on("response", r => { if (r.url().endsWith(".mp3")) got.push(r.status()); });
+  await p.goto(base + app + "/?mock&lang=ru&platform=android&user=2" + app.length);
+  await p.click("role=radio[name='Русский']"); await p.waitForSelector("text=" + name + " хранит ваши данные");
+  await p.click("text=Политика конфиденциальности"); assert.equal(new URL((await opened(p)).at(-1).url).pathname, "/privacy.html");
+  await p.click("button:has-text('Принимаю')"); await p.click(".mode-card >> text=Self-training");
+  await p.waitForSelector(".header__title:text-is('" + name + "')"); await p.waitForTimeout(250); await shot(p, "30-home-" + app);
+  await p.click("button:text-is('Новый разбор')");
+  assert.equal((await opened(p)).at(-1).url, "https://andreivanov79.github.io/Sport-coach-browser/" + sport + "/#coach=1&ret=" + (bots[app] ?? bots.general) + "&l=ru", "straight to its analyzer");
+  await p.click("button.train-card");
+  if (app === "boxing") { await p.waitForSelector("text=Как в бою"); await p.context().close(); continue; }
+  await p.waitForSelector("h1:text('Интервальный таймер')"); assert.equal(await p.locator("text=/джеб|бокс|раунд/i").count(), 0, "nothing of boxing"); await shot(p, "31-train-" + app);
+  await p.click("button:text-is('Свои интервалы')"); await p.waitForSelector("text=8 × 0:40 · отдых 0:20");
+  assert.equal(await p.locator("textarea, .builder").count() + await p.locator("text=/джеб|раунд|ускор/i").count(), 0);
+  for (let i = 0; i < 6; i++) await p.click("button[aria-label='Работа −']"); for (let i = 0; i < 2; i++) await p.click("button[aria-label='Отдых −']"); for (let i = 0; i < 6; i++) await p.click("button[aria-label='Подходы −']");
+  await p.waitForSelector("text=2 × 0:10 · отдых 0:10"); await shot(p, "32-setup-" + app);
+  await p.click("button:has-text('Отправить в чат')"); assert.equal(new URL((await opened(p)).at(-1).url).searchParams.get("url"), "https://t.me/" + (bots[app] ?? bots.general) + "?startapp=w1_2-10-10-1_");
+  await p.click("button:text-is('Начать')"); await p.waitForSelector(".run--work", { timeout: 15000 }); await p.waitForSelector("text=Подход 1 из 2"); await shot(p, "33-run-" + app);
+  await p.waitForSelector(".run--rest", { timeout: 15000 }); await p.waitForSelector("h1:text('Тренировка пройдена')", { timeout: 40000 }); await p.waitForSelector("text=Подходы: 2 из 2");
+  await p.click("button:text-is('Разобрать технику по видео')"); assert.match((await opened(p)).at(-1).url, new RegExp("/" + sport + "/#"));
+  assert.deepEqual(got, [200], "the voice is found from the sport's folder"); await p.context().close();
+}
+console.log("sport apps: /boxing/, /gym/, /rg/ with their analyzers; interval timer");
 
 // Finding a workout: by rules here, with the agent when Telegram serves the app; drills under a boxing analysis.
 {

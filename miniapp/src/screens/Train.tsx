@@ -2,12 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage, useT, type StringKey, type Translate } from "../i18n/index.ts";
 import type { Store } from "../lib/cloud.ts";
 import { Player, word, type Style } from "../lib/player.ts";
-import { backButton, confirmDialog, guardClosing, haptic, openExternal, shareToChat, workoutLink } from "../lib/telegram.ts";
+import { APP, BOXING, SPORT } from "../lib/app.ts";
+import { backButton, confirmDialog, guardClosing, haptic, openAnalyzer, shareToChat, workoutLink } from "../lib/telegram.ts";
 import { removeWorkout, saveWorkout, week, type Saved, type Session } from "../lib/trainlog.ts";
-import { LIMIT, PUSH, TIRE, TIRES, TIRE_DEFAULT, TIRE_KEYS, TIRE_MAX, tireAt, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, levelOf, program, totalSeconds, type Move, type ProgramId, type Tire, type Workout } from "../lib/workout.ts";
+import { INTERVAL, INTERVALS, LIMIT, PUSH, TIRE, TIRES, TIRE_DEFAULT, TIRE_KEYS, TIRE_MAX, tireAt, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, interval, levelOf, program, totalSeconds, type Move, type ProgramId, type Tire, type Workout } from "../lib/workout.ts";
 import { dictate, recognition } from "../lib/dictate.ts";
-import { analyzerUrl, openLinkOptions } from "../../../shared/handoff.ts";
-import { BOT, platform } from "../lib/telegram.ts";
 
 const moveName = (m: Move, t: Translate, southpaw: boolean) => t(("move." + word(m, "names", southpaw)) as StringKey);
 const comboText = (combo: string, t: Translate, style: Style, southpaw: boolean) =>
@@ -33,16 +32,17 @@ export function Train({ saved, sessions, onFind, onPick }: { onFind: () => void;
     <div className="screen">
       <h1>{t("train.title")}</h1>
       {now.count > 0 && <p className="hint">{t("train.week", { n: now.count, m: now.minutes })}</p>}
-      <button className="mode-card train-card" onClick={onFind}>
+      {BOXING && <button className="mode-card train-card" onClick={onFind}>
         <span className="mode-card__icon" aria-hidden="true">🎯</span>
         <span className="mode-card__text"><span className="mode-card__title">{t("find.title")}</span><span className="hint">{t("find.hint")}</span></span>
-      </button>
+      </button>}
       {saved.length > 0 && <section className="group"><h3>{t("train.mine")}</h3><div className="list">{saved.map(s => row("s" + s.name, s.name, s.w))}</div></section>}
       <section className="group"><h3>{t("train.programs")}</h3>
-        <div className="list">{(Object.keys(PROGRAMS) as ProgramId[]).map(id => row(id, t(("program." + id) as StringKey), program(id), levelOf(id)))}</div>
+        <div className="list">{BOXING ? (Object.keys(PROGRAMS) as ProgramId[]).map(id => row(id, t(("program." + id) as StringKey), program(id), levelOf(id)))
+          : Object.entries(INTERVALS[APP as "gym" | "rg"]).map(([id, v]) => row(id, t(("interval." + id) as StringKey), interval(v)))}</div>
       </section>
       <div className="spacer" />
-      <button className="button button--wide sticky" onClick={() => onPick({ ...program("timer"), combos: [] }, null)}>{t("train.new")}</button>
+      <button className="button button--wide sticky" onClick={() => onPick(BOXING ? program("timer") : interval([8, 40, 20]), null)}>{t("train.new")}</button>
     </div>
   );
 }
@@ -116,23 +116,23 @@ export function WorkoutSetup({ store, initial, title, note, fromLink, saved, coa
   const add = () => { if (draft && !w.combos.includes(draft)) change({ combos: [...w.combos, draft] }); setDraft(""); };
   // A combination that is typed but not added yet still counts.
   const ready = (): Workout => draft && !w.combos.includes(draft) && w.combos.length < LIMIT.combos ? { ...w, combos: [...w.combos, draft] } : w;
-  const own = saved.some(s => s.name === name.trim());
+  const own = saved.some(s => s.name === name.trim()), range = BOXING ? LIMIT : INTERVAL;
   return (
     <div className="screen">
       <h1>{fromLink ? t("train.fromLink") : title ?? t("train.new")}</h1>
       <p className="hint">{plan(w, t)}</p>
       {note && <div className="card"><p>{note}</p></div>}
-      <Dictation southpaw={pref.southpaw} onApply={d => {
+      {BOXING && <Dictation southpaw={pref.southpaw} onApply={d => {
         const { combos, unknown: _, ...settings } = d;
         change({ ...settings, combos: [...new Set([...w.combos, ...combos])].slice(0, LIMIT.combos) });
-      }} />
+      }} />}
       <div className="list">
-        <Stepper label={t("train.rounds")} value={w.rounds} text={String(w.rounds)} step={1} range={LIMIT.rounds} onChange={rounds => change({ rounds })} />
-        <Stepper label={t("train.work")} value={w.work} text={clock(w.work)} step={30} range={LIMIT.work} onChange={work => change({ work })} />
-        <Stepper label={t("train.rest")} value={w.rest} text={clock(w.rest)} step={10} range={LIMIT.rest} onChange={rest => change({ rest })} />
+        <Stepper label={t("train.rounds")} value={w.rounds} text={String(w.rounds)} step={1} range={range.rounds} onChange={rounds => change({ rounds })} />
+        <Stepper label={t("train.work")} value={w.work} text={clock(w.work)} step={BOXING || w.work >= 180 ? 30 : w.work >= 60 ? 10 : 5} range={range.work} onChange={work => change({ work })} />
+        <Stepper label={t("train.rest")} value={w.rest} text={clock(w.rest)} step={BOXING || w.rest >= 60 ? 10 : 5} range={range.rest} onChange={rest => change({ rest })} />
       </div>
 
-      <section className="group">
+      {BOXING && <><section className="group">
         <h3>{t("harder.title")}</h3>
         <div className="chips">
           <button className={"chip" + (w.push ? " chip--on" : "")} aria-pressed={!!w.push} onClick={() => change({ push: w.push ? undefined : true })}>{t("harder.push")}</button>
@@ -189,7 +189,7 @@ export function WorkoutSetup({ store, initial, title, note, fromLink, saved, coa
           <div className="segmented" role="radiogroup">{(["names", "numbers"] as Style[]).map(s => <button key={s} role="radio" aria-checked={pref.style === s} className={pref.style === s ? "on" : ""} onClick={() => choose({ ...pref, style: s })}>{t(("calls." + s) as StringKey)}</button>)}</div>
           <div className="segmented" role="radiogroup">{[false, true].map(s => <button key={String(s)} role="radio" aria-checked={pref.southpaw === s} className={pref.southpaw === s ? "on" : ""} onClick={() => choose({ ...pref, southpaw: s })}>{t(s ? "stance.southpaw" : "stance.orthodox")}</button>)}</div>
         </section>
-      )}
+      )}</>}
 
       <section className="group">
         <h3>{t(coach ? "train.sendStudent" : "train.sendFriend")}</h3>
@@ -287,7 +287,7 @@ export function Done({ workout, rounds, seconds, onHome }: { workout: Workout; r
         <p className="hint">{t("done.shareHint")}</p>
       </section>
       <section className="group">
-        <button className="button button--soft" onClick={() => openExternal(analyzerUrl("boxing", { ret: { bot: BOT }, lang }), openLinkOptions(platform()))}>{t("done.analyze")}</button>
+        <button className="button button--soft" onClick={() => openAnalyzer(SPORT ?? "boxing", lang)}>{t("done.analyze")}</button>
         <p className="hint">{t("done.analyzeHint")}</p>
       </section>
       <div className="spacer" />

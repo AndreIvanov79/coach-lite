@@ -151,3 +151,6 @@ textarea.input { width: 100%; flex: none; resize: vertical; }
 .chips .chip { padding: 11px 15px; }
 .run--tire { background: #8a5a12; }
 .chips .chip--small { padding: 9px 12px; font-size: 13px; }
+/* A sport's own app: its colour in the name, the rest stays Telegram's theme. */
+[data-app] .header__title::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: var(--sport); }
+[data-app="boxing"] { --sport: #e5533d; } [data-app="gym"] { --sport: #7fbf2e; } [data-app="rg"] { --sport: #9a7cf0; }

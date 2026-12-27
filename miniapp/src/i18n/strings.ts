@@ -1,4 +1,5 @@
 // Languages and lookup without React (also used by tests). RU is the base set; EN and RO must have the same keys.
+import { APP, BOT, BOXING } from "../lib/app.ts";
 import { ru, type StringKey } from "./ru.ts";
 import { en } from "./en.ts";
 import { ro } from "./ro.ts";
@@ -25,7 +26,10 @@ export function resolveLanguage(...candidates: (string | null | undefined)[]): L
   return FALLBACK;
 }
 
+const own = (lang: Language, key: string) => BUNDLES[lang][key as StringKey] as string | undefined;
+/** {app} and {bot} are this Mini App's; a sport without combinations has its own wording of some lines, "<key>.plain". */
 export function translate(lang: Language, key: StringKey, params?: Record<string, string | number>): string {
-  const raw = BUNDLES[lang][key] ?? BUNDLES.en[key] ?? key;
-  return params ? raw.replace(/\{(\w+)\}/g, (m, name: string) => (name in params ? String(params[name]) : m)) : raw;
+  const raw = (!BOXING && own(lang, key + ".plain")) || BUNDLES[lang][key] || BUNDLES.en[key] || key;
+  const all: Record<string, string | number> = { app: own(lang, "app.name" + (APP ? "." + APP : ""))!, bot: BOT, ...params };
+  return raw.replace(/\{(\w+)\}/g, (m, name: string) => (name in all ? String(all[name]) : m));
 }

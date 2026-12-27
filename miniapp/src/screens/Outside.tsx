@@ -1,5 +1,5 @@
 import { useT } from "../i18n/index.ts";
-import { BOT } from "../lib/telegram.ts";
+import { BOT } from "../lib/app.ts";
 
 /** Opened in a plain browser: the data lives in the user's Telegram cloud, so there is nothing to show here. */
 export function Outside() {

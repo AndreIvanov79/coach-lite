@@ -1,4 +1,5 @@
 import { useLanguage, useT } from "../i18n/index.ts";
+import { BOXING, SPORT } from "../lib/app.ts";
 import type { Mode } from "../lib/profile.ts";
 import type { Summary } from "../../../shared/summary.ts";
 import { week, type Session } from "../lib/trainlog.ts";
@@ -10,7 +11,7 @@ export function Home({ mode, items, sessions, onTrain, onNewAnalysis, onOpen }: 
   const now = week(sessions);
   const train = (
     <button className="mode-card train-card" onClick={onTrain}>
-      <span className="mode-card__icon" aria-hidden="true">🥊</span>
+      <span className="mode-card__icon" aria-hidden="true">{BOXING ? "🥊" : "⏱"}</span>
       <span className="mode-card__text">
         <span className="mode-card__title">{t(mode === "coach" ? "train.coachCard" : "train.title")}</span>
         <span className="hint">{mode === "self" && now.count ? t("train.week", { n: now.count, m: now.minutes }) : t(mode === "coach" ? "train.coachHint" : "train.hint")}</span>
@@ -56,6 +57,7 @@ export function Home({ mode, items, sessions, onTrain, onNewAnalysis, onOpen }: 
         )}
       <div className="spacer" />
       <button className="button button--wide sticky" onClick={onNewAnalysis}>{t("home.newAnalysis")}</button>
+      {SPORT && <p className="hint">{t("home.analyzerNote")}</p>}
     </div>
   );
 }

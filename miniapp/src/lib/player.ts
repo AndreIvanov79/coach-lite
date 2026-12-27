@@ -2,6 +2,7 @@
 // drift when the page is busy, and pause is suspend(). Words come from one file per language (scripts/voice.mjs).
 import places from "./voices.json" with { type: "json" };
 import type { Language } from "../i18n/strings.ts";
+import { ROOT } from "./app.ts";
 import { MOVES, PUSH, TIRE, WARNING, phases, roundCalls, tireAt, type Call, type Move, type Phase, type Workout } from "./workout.ts";
 
 export type Style = "names" | "numbers";
@@ -37,7 +38,7 @@ export class Player {
     this.origin = this.ctx.currentTime;
     this.timer = setInterval(() => this.pump(), 250);
     // The first word is due after a second; if the file is late, that word is skipped, not the workout.
-    fetch(`./voice/${lang}.mp3`).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+    fetch(`${ROOT}voice/${lang}.mp3`).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
       .then(b => this.ctx.decodeAudioData(b)).then(b => { this.voice = b; }).catch(() => { this.silent = true; });
   }
   silent = false;
@@ -74,7 +75,8 @@ export class Player {
         put(p.start, w => this.bell(w, 1));
         put(p.start + .55, w => this.say("work", w));
         if (this.workout.push && this.workout.work >= 2 * PUSH) put(p.end - PUSH, w => this.say("push", w));
-        put(p.end - WARNING, w => this.say("ten", w));
+        // "Ten seconds" in the middle of a short interval only disturbs.
+        if (this.workout.work >= 3 * WARNING) put(p.end - WARNING, w => this.say("ten", w));
         put(p.end, w => this.bell(w, 3));
         if (last) put(p.end + 1.2, w => this.say("done", w));
         const calls = roundCalls(this.workout, p, this.spoken); this.calls.push(...calls);

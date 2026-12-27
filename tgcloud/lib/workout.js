@@ -26,6 +26,8 @@ export const tireSeconds = (w                       ) => (w.tire?.length ?? 0) *
 export const tireAt = (w         , sincePhaseStart        )                              => { const c = w.tire?.[Math.min(w.tire.length - 1, Math.max(0, Math.floor(sincePhaseStart / TIRE)))]                    ; return c ? TIRES[c] : null; };
 
 export const LIMIT = { rounds: [1, 15], work: [30, 300], rest: [10, 120], combos: 20, length: 8 }         ;
+/** Without combinations and pre-fatigue it is an interval timer: shorter and longer pieces than a boxing round. */
+export const INTERVAL = { rounds: [1, 30], work: [10, 900], rest: [5, 300] }         ;
 const clamp = (v        , [lo, hi]                           ) => Math.min(hi, Math.max(lo, v));
 const COMBO = new RegExp(`^[${MOVE_KEYS.join("")}]{1,${LIMIT.length}}$`);
 
@@ -33,7 +35,8 @@ const COMBO = new RegExp(`^[${MOVE_KEYS.join("")}]{1,${LIMIT.length}}$`);
 export function validateWorkout(v         )                 {
   if (!v || typeof v !== "object") return null;
   const o = v                           ;
-  for (const k of ["rounds", "work", "rest"]         ) if (!Number.isInteger(o[k]) || clamp(o[k]          , LIMIT[k]) !== o[k]) return null;
+  const limit = Array.isArray(o.combos) && !o.combos.length && !o.push && !o.tire ? INTERVAL : LIMIT;
+  for (const k of ["rounds", "work", "rest"]         ) if (!Number.isInteger(o[k]) || clamp(o[k]          , limit[k]) !== o[k]) return null;
   if (!PACES.includes(o.pace        ) || !Array.isArray(o.combos) || o.combos.length > LIMIT.combos) return null;
   if (!o.combos.every(c => typeof c === "string" && COMBO.test(c))) return null;
   return { rounds: o.rounds          , work: o.work          , rest: o.rest          , pace: o.pace        , combos: [...o.combos]            , ...(o.grow === true ? { grow: true } : {}), ...(o.push === true ? { push: true } : {}), ...(tireOf(o.tire) ? { tire: tireOf(o.tire) } : {}) };
@@ -74,6 +77,13 @@ export function program(id           )          {
   return { rounds, work, rest, pace, combos: [...combos], ...(grow ? { grow } : {}) };
 }
 export const levelOf = (id           ) => (PROGRAMS[id]                                                       ).level ?? null;
+
+/** Ready intervals of the other sports: rounds, work, rest in seconds. Ours, plain work and rest. */
+export const INTERVALS = {
+  gym: { short: [8, 20, 10], even: [10, 30, 30], circuit: [6, 40, 20], long: [5, 180, 60] },
+  rg: { jumps: [8, 20, 40], balance: [10, 20, 10], stretch: [8, 60, 15], run: [5, 90, 120] }
+}                                                                                     ;
+export const interval = ([rounds, work, rest]                                   )          => ({ rounds, work, rest, pace: "medium", combos: [] });
 
 /** What is called in this round. "grow": the list is learnt in order, a round adds the next ones to the latest; the last round has them all. */
 export function roundCombos(w         , round        )           {

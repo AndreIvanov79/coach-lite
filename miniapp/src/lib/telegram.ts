@@ -1,6 +1,9 @@
 // The only place that knows about Telegram.WebApp (adapted from coach-tg/frontend/src/lib/telegram.ts).
 // Everything here degrades to "not in Telegram" so the app can explain itself when opened in a plain browser.
 
+import { BOT } from "./app.ts";
+import { analyzerUrl, openLinkOptions, type Sport } from "../../../shared/handoff.ts";
+
 export type TelegramUser = { id: number; first_name?: string; username?: string; language_code?: string };
 
 type Callback<T> = (error: string | null, result?: T) => void;
@@ -47,7 +50,6 @@ export type WebApp = {
   DeviceStorage?: DeviceStorageApi;
 };
 
-export const BOT = "coach_desk_lite_bot";
 
 export function webApp(): WebApp | null {
   return typeof window === "undefined" ? null : ((window as unknown as { Telegram?: { WebApp?: WebApp } }).Telegram?.WebApp ?? null);
@@ -129,3 +131,6 @@ export function onThemeChange(cb: () => void): () => void {
   app?.onEvent?.("themeChanged", cb);
   return () => app?.offEvent?.("themeChanged", cb);
 }
+
+/** The analyzer in the phone's browser; the summary comes back to this bot via startapp. */
+export const openAnalyzer = (sport: Sport, lang: "en" | "ru" | "ro") => openExternal(analyzerUrl(sport, { ret: { bot: BOT }, lang }), openLinkOptions(platform()));

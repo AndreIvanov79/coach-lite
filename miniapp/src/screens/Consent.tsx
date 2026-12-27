@@ -1,7 +1,8 @@
+import { ROOT } from "../lib/app.ts";
 import { LANGUAGES, LANGUAGE_NAMES, useLanguage, useT, type Language } from "../i18n/index.ts";
 import { openExternal } from "../lib/telegram.ts";
 
-export const documentUrl = (name: "terms" | "privacy", lang: string) => new URL(name + ".html#" + lang, location.href).href;
+export const documentUrl = (name: "terms" | "privacy", lang: string) => new URL(ROOT + name + ".html#" + lang, location.href).href;
 
 /** The only step before using the app (SPEC 10.4): one screen, one button. */
 export function Consent({ onAccept, onLanguage }: { onAccept: () => void; onLanguage: (l: Language) => void }) {
