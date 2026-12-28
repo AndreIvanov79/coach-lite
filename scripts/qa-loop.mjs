@@ -18,6 +18,7 @@ async function start(browser, app, user) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, permissions: ["camera"], serviceWorkers: "block" });
   await ctx.route("https://telegram.org/**", r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" })); await ctx.addInitScript({ content: "if (window.parent === window) {" + mock + "}" });
   await ctx.addInitScript(() => setInterval(() => document.querySelector("#who:not([hidden]) #who-skip")?.click(), 300));
+  await ctx.addInitScript(() => { const w = navigator.wakeLock, ask = w?.request.bind(w); if (w) w.request = k => { window.top.__awake = (window.top.__awake ?? 0) + 1; return ask(k); }; });
   const p = await ctx.newPage(); p.on("pageerror", e => errors.push(String(e))); p.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
   await p.goto(base + app + "/?mock&lang=ru&platform=android&user=" + user); await p.click("role=radio[name='Русский']"); await p.click("button:has-text('Принимаю')"); await p.click(".mode-card >> text=Self-training"); return p;
 }
@@ -28,7 +29,7 @@ if (!only || only === "gym") {
   const b = await launch(arg("gymcam")), p = await start(b, "gym", 31);
   await p.click("button:has-text('Начать подход')"); await shot(p, "1-exercises"); await p.click("button.row:text-is('Приседания до параллели›') , button.row:has-text('Приседания до параллели')");
   await p.fill("#kg", "60"); await shot(p, "2-set"); await p.setInputFiles("input[type=file]", arg("gym"));
-  await p.waitForTimeout(6000); await shot(p, "3-analysing"); await p.waitForSelector("text=Записано", LONG); await p.waitForTimeout(500); await shot(p, "4-written");
+  await p.frameLocator(".analyzer iframe").locator("text=Не закрывайте приложение").waitFor({ timeout: 60000 }); await p.waitForTimeout(6000); await shot(p, "3-analysing"); assert.ok(await p.evaluate(() => window.__awake > 0), "the screen stays on"); await p.waitForSelector("text=Записано", LONG); await p.waitForTimeout(500); await shot(p, "4-written");
   const [line] = await cloud(p, "log_"), [sum] = await cloud(p, "self_"); assert.equal(line.w, 60); assert.equal(line.n, 10); assert.equal(line.e, "squat"); assert.equal(line.a, sum.id); assert.equal(line.g, 1); assert.equal(sum.k.steadyReps, 10); assert.equal(sum.k.deepReps, 100);
   await p.waitForSelector("text=Можно попробовать 62,5 кг"); assert.equal(await p.locator(".rest").count(), 0, "a picked video starts no rest");
   await p.click("button[aria-label='Вес, кг +']"); await p.waitForTimeout(300); assert.equal((await cloud(p, "log_"))[0].w, 62.5); await p.click("button[aria-label='Вес, кг −']");
