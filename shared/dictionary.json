@@ -21,6 +21,10 @@
    "punchSpeed": {
     "better": "up",
     "step": 150
+   },
+   "supportLeg": {
+    "better": null,
+    "step": 10
    }
   },
   "fitness": {
@@ -902,6 +906,15 @@
     "en": "Even reps",
     "ro": "Repetări egale"
    }
+  },
+  "supportLeg": {
+   "unit": "deg",
+   "digits": 0,
+   "name": {
+    "ru": "Опорная нога в ударе ногой",
+    "en": "Standing leg in the kick",
+    "ro": "Piciorul de sprijin la lovitură"
+   }
   }
  },
  "units": {
@@ -1661,6 +1674,19 @@
     "ro": "Ritmul scade spre finalul seriei"
    },
    "tone": "info"
+  },
+  "support_leg": {
+   "title": {
+    "ru": "Опорная нога участвует в ударе",
+    "en": "The standing leg takes part in the kick",
+    "ro": "Piciorul de sprijin participă la lovitură"
+   },
+   "tone": "good",
+   "detail": {
+    "ru": "Перед ударом ногой опорное колено подсогнуто, а к моменту удара выпрямляется.",
+    "en": "The standing knee is bent before the kick and straightens by the moment of contact.",
+    "ro": "Genunchiul de sprijin este îndoit înainte de lovitură și se întinde până la contact."
+   }
   }
  }
 }
