@@ -3,6 +3,7 @@
 import { LIMITS, StoreError, type Store } from "./cloud.ts";
 import type { SportCode, Summary } from "../../../shared/summary.ts";
 import { mainFault } from "./dictionary.ts";
+import type { FitnessGoal } from "./profile.ts";
 
 export type Entry = {
   id: string;
@@ -14,6 +15,7 @@ export type Entry = {
   /** Clean attempts (gymnastics). */ ok?: number;
   /** Seconds of work. */ q?: number;
   /** Analysis (Summary.id). */ a?: string;
+  /** Reps the person felt were left in the tank, 0-4 (4 = four or more). */ l?: number;
   /** The video showed no mistakes. */ g?: 1;
 };
 const KEY = /^log_(\d+)$/, ID = /^[A-Za-z0-9_-]{1,40}$/, EX = /^[a-z0-9_]{1,40}$/;
@@ -29,6 +31,7 @@ export function validateEntry(x: unknown): Entry | null {
   if (num(o.ok, REPS_MAX)) out.ok = Math.min(o.ok, out.n ?? o.ok);
   if (num(o.q, 86400)) out.q = o.q;
   if (typeof o.a === "string" && ID.test(o.a)) out.a = o.a;
+  if (num(o.l, 4)) out.l = o.l;
   if (o.g === 1) out.g = 1;
   return out;
 }
@@ -85,23 +88,29 @@ export function isRecord(diary: Entry[], entry: Entry): boolean {
 }
 
 // ---- what to do next ----
-export type Advice = { key: "heavier" | "reps" | "hold" | "lighter" | "technique" | "hard" | "film" | "unsure" | "keep"; w?: number; n?: number; of?: number; fault?: string };
+export type Advice = { key: "heavier" | "reps" | "hold" | "lighter" | "technique" | "hard" | "film" | "unsure" | "keep" | "tired" | "earlier" | "limit" | "close"; w?: number; n?: number; of?: number; fault?: string };
 /** 2.5 kg from 25 kg up, 1 kg below: the plates and dumbbells a gym has. */
 const step = (w: number) => w >= 25 ? 2.5 : 1;
 /**
  * From the last set and its video. More weight only when every repetition was even and no mistake was seen; repetitions that get
  * shorter mean the weight stays or goes down. Without a video there is nothing to judge by.
+ * What tiredness means depends on the goal: for muscle growth it is normal at the end of a set, strength is trained without it.
+ * Reps left are the person's own estimate; the video cannot see them.
  */
-export function advise(entry: Entry | null, summary: Summary | null): Advice | null {
+export function advise(entry: Entry | null, summary: Summary | null, goal?: FitnessGoal | "none"): Advice | null {
   if (!entry) return null;
   if (!summary) return { key: "film" };
   if (summary.c < 60 || entry.s === "f" && !summary.n && !summary.k.hold) return { key: "unsure" };
   const fault = mainFault(summary), of = summary.n ?? 0, even = summary.k.steadyReps;
+  if (entry.s === "f" && even !== undefined && even < of && goal === "muscle") return { key: "tired", n: even, of };
+  if (entry.s === "f" && even !== undefined && even < of && goal === "strength") return { key: "earlier", n: even, of };
   if (entry.s === "f" && even !== undefined && even < of) return entry.w && even < of / 2 ? { key: "lighter", n: even, of, w: Math.max(step(entry.w), Math.floor(entry.w * .9 / step(entry.w)) * step(entry.w)) } : { key: "hold", n: even, of };
   if (fault) return { key: "technique", fault, ...(entry.w ? { w: entry.w } : {}) };
   if (entry.s !== "f") return { key: "keep" };
   if (!good(summary)) return { key: "keep" };
+  if (entry.l === 0) return { key: "limit" };
   if (summary.f.includes("set_slows")) return { key: "hard" };
+  if (entry.l !== undefined && entry.l <= 2 && entry.n) return { key: "close", n: entry.n + 1 };
   if (!entry.n) return { key: "keep" };
   return entry.w && entry.n >= 5 ? { key: "heavier", w: entry.w + step(entry.w) } : { key: "reps", n: entry.n + 1 };
 }

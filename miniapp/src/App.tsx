@@ -258,7 +258,7 @@ export function App() {
       case "exercises": return <Exercises s={screen.s} diary={diary} auto={!screen.entry} onPick={e => { const line = diary.find(x => x.id === screen.entry); if (line) rename(line, e); else setScreen({ name: "set", s: screen.s, e }); }} />;
       case "set": {
         const entry = diary.find(x => x.id === screen.entry) ?? null, sport = SPORT_NAME[screen.s];
-        return <SetScreen key={screen.e + (screen.entry ?? "") + (entry?.a ?? "")} s={screen.s} e={screen.e} diary={diary} items={items ?? []} entry={entry} videoOpen={!!shot?.result && shot.result === entry?.a}
+        return <SetScreen goal={profile.goal} onGoal={goal => void save({ ...profile, goal })} key={screen.e + (screen.entry ?? "") + (entry?.a ?? "")} s={screen.s} e={screen.e} diary={diary} items={items ?? []} entry={entry} videoOpen={!!shot?.result && shot.result === entry?.a}
           onCamera={given => film({ sport, camera: true, file: null, exercise: screen.e, given })} onFile={(file, given) => film({ sport, camera: false, file, exercise: screen.e, given })}
           onSave={(x, fresh) => { void putLine(x); if (fresh) { setRest({ from: Date.now(), length: restLength() }); setScreen({ ...screen, entry: x.id }); } }} onDelete={x => void removeLine(x)}
           onRename={() => setScreen({ name: "exercises", s: screen.s, entry: screen.entry })} onOpen={id => setScreen({ name: "detail", id })} onVideo={() => setShotShown(true)}

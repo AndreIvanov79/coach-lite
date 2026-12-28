@@ -1076,9 +1076,9 @@
    },
    "tone": "attention",
    "detail": {
-    "ru": "Таз провисает. Держите корпус прямой линией от плеч до стоп.",
-    "en": "The hips sag. Keep the body in one line from shoulders to feet.",
-    "ro": "Bazinul coboară. Ține corpul drept de la umeri la tălpi."
+    "ru": "Таз провисает. Напрягите живот и ягодицы, тело в одну линию.",
+    "en": "The hips sag. Tighten the belly and glutes, the body in one line.",
+    "ro": "Bazinul coboară. Încordează abdomenul și fesierii, corpul într-o linie."
    }
   },
   "body_line_held": {
@@ -1117,15 +1117,15 @@
   },
   "asymmetry": {
    "title": {
-    "ru": "Асимметрия сторон",
-    "en": "Left–right asymmetry",
-    "ro": "Asimetrie stânga–dreapta"
+    "ru": "Разница сторон",
+    "en": "Difference between the sides",
+    "ro": "Diferența dintre părți"
    },
-   "tone": "attention",
+   "tone": "info",
    "detail": {
-    "ru": "Одна сторона работает глубже. Двигайте обе одинаково, при необходимости с меньшим весом.",
-    "en": "One side goes deeper. Move both the same way, with less weight if needed.",
-    "ro": "O parte coboară mai mult. Mișcă-le la fel, cu greutate mai mică dacă e nevoie."
+    "ru": "Одна сторона сгибается глубже. Снимите ещё раз ровно спереди и сравните.",
+    "en": "One side bends deeper. Film again straight from the front and compare.",
+    "ro": "O parte se îndoaie mai mult. Filmează din nou drept din față și compară."
    }
   },
   "symmetric": {
@@ -1298,9 +1298,9 @@
    },
    "tone": "attention",
    "detail": {
-    "ru": "В джебах и кроссах рука остаётся согнутой в момент удара.",
-    "en": "On jabs and crosses the arm is still bent at the punch.",
-    "ro": "La jab și cross brațul rămâne îndoit în momentul loviturii."
+    "ru": "В джебах и кроссах рука остаётся согнутой. Такой удар короче, и вас легче поймать встречным. Вблизи это не ошибка.",
+    "en": "On jabs and crosses the arm stays bent. The punch is shorter and easier to counter. At close range this is not a mistake.",
+    "ro": "La jab și cross brațul rămâne îndoit. Lovitura e mai scurtă și mai ușor de contrat. De aproape nu este o greșeală."
    }
   },
   "strong_rotation": {
@@ -1604,15 +1604,15 @@
   },
   "shallow_squat": {
    "title": {
-    "ru": "Присед неглубокий",
-    "en": "The squat is shallow",
-    "ro": "Genuflexiunea este puțin adâncă"
+    "ru": "Присед выше выбранной глубины",
+    "en": "Squat above the chosen depth",
+    "ro": "Genuflexiune deasupra adâncimii alese"
    },
    "tone": "attention",
    "detail": {
-    "ru": "Внизу бедро не доходит до параллели с полом. Опускайтесь ниже, пока спина ровная и пятки на полу. Если не получается, уменьшите вес.",
-    "en": "At the bottom the thigh does not reach parallel. Go lower while the back stays flat and the heels stay down. If you cannot, take less weight.",
-    "ro": "Jos, coapsa nu ajunge paralelă cu podeaua. Coboară mai mult cât timp spatele e drept și călcâiele rămân pe podea. Dacă nu reușești, ia o greutate mai mică."
+    "ru": "Вы выбрали присед до параллели, а бедро до неё не доходит. Возьмите меньший вес и опускайтесь до удобной глубины.",
+    "en": "You chose a squat to parallel, and the thigh does not get there. Take less weight and go down as far as is comfortable.",
+    "ro": "Ai ales genuflexiunea până la paralel, iar coapsa nu ajunge acolo. Ia o greutate mai mică și coboară până la o adâncime comodă."
    }
   },
   "squat_depth": {
@@ -1636,9 +1636,9 @@
    },
    "tone": "attention",
    "detail": {
-    "ru": "Внизу таз остаётся на уровне колен или выше. Опускайтесь ниже, только пока пятки на полу и поясница не округляется.",
-    "en": "At the bottom the hips stay level with the knees or higher. Go lower only while the heels stay down and the lower back does not round.",
-    "ro": "Jos, bazinul rămâne la nivelul genunchilor sau mai sus. Coboară mai mult doar cât călcâiele rămân pe podea și zona lombară nu se rotunjește."
+    "ru": "Внизу таз остаётся на уровне колен или выше. Полная глубина не обязательна: если хотите ниже, идите постепенно, пятки на полу.",
+    "en": "At the bottom the hips stay level with the knees or higher. Full depth is not a must: to go lower, do it step by step with the heels down.",
+    "ro": "Jos, bazinul rămâne la nivelul genunchilor sau mai sus. Adâncimea completă nu este obligatorie: dacă vrei mai jos, coboară treptat, cu călcâiele pe podea."
    }
   },
   "full_squat": {
@@ -1662,9 +1662,9 @@
    },
    "tone": "attention",
    "detail": {
-    "ru": "К концу подхода движение становится короче. Закончите раньше или возьмите меньший вес.",
-    "en": "The movement gets shorter by the end of the set. Finish earlier or take less weight.",
-    "ro": "Mișcarea se scurtează spre final. Încheie mai devreme sau ia o greutate mai mică."
+    "ru": "К концу подхода движение короче: вы устали. Для роста мышц это нормально, для силы заканчивайте раньше.",
+    "en": "The movement gets shorter by the end: you are tired. Normal for muscle growth; for strength, stop earlier.",
+    "ro": "Mișcarea se scurtează spre final: ai obosit. Normal pentru creșterea musculară; pentru forță, oprește-te mai devreme."
    }
   },
   "set_slows": {
@@ -1686,6 +1686,58 @@
     "ru": "Перед ударом ногой опорное колено подсогнуто, а к моменту удара выпрямляется.",
     "en": "The standing knee is bent before the kick and straightens by the moment of contact.",
     "ro": "Genunchiul de sprijin este îndoit înainte de lovitură și se întinde până la contact."
+   }
+  },
+  "squat_above_parallel": {
+   "title": {
+    "ru": "Глубина приседа: выше параллели",
+    "en": "Squat depth: above parallel",
+    "ro": "Adâncimea genuflexiunii: deasupra paralelei"
+   },
+   "tone": "info",
+   "detail": {
+    "ru": "Это не ошибка. Если хотите глубже, выберите присед до параллели и опускайтесь постепенно.",
+    "en": "This is not a mistake. To go deeper, choose the squat to parallel and lower yourself step by step.",
+    "ro": "Nu este o greșeală. Dacă vrei mai jos, alege genuflexiunea până la paralel și coboară treptat."
+   }
+  },
+  "arms_not_stretched": {
+   "title": {
+    "ru": "Руки не вытягиваются до конца",
+    "en": "Arms do not stretch out fully",
+    "ro": "Brațele nu se întind complet"
+   },
+   "tone": "attention",
+   "detail": {
+    "ru": "Дайте рукам вытянуться: растянутая часть движения полезна для мышц.",
+    "en": "Let the arms stretch out: the stretched part of the movement is good for the muscles.",
+    "ro": "Lasă brațele să se întindă: partea întinsă a mișcării este utilă pentru mușchi."
+   }
+  },
+  "press_not_locked": {
+   "title": {
+    "ru": "Руки в жиме не выпрямляются до конца",
+    "en": "Arms do not lock out in the press",
+    "ro": "Brațele nu se blochează la împins"
+   },
+   "tone": "info",
+   "detail": {
+    "ru": "Для роста мышц это не ошибка. Для силы и соревнований выпрямляйте руки полностью.",
+    "en": "Not a mistake for muscle growth. For strength and competition, straighten the arms fully.",
+    "ro": "Nu e o greșeală pentru creșterea musculară. Pentru forță și competiții, întinde brațele complet."
+   }
+  },
+  "hands_tire": {
+   "title": {
+    "ru": "К концу раунда руки ниже",
+    "en": "Hands lower by the end of the round",
+    "ro": "Mâinile mai jos spre finalul rundei"
+   },
+   "tone": "info",
+   "detail": {
+    "ru": "Между ударами кулаки в конце держатся ниже, чем в начале. Так бывает от усталости.",
+    "en": "Between punches the fists rest lower at the end than at the start. Tiredness does that.",
+    "ro": "Între lovituri pumnii stau mai jos la final decât la început. Așa se întâmplă de la oboseală."
    }
   }
  }

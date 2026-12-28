@@ -7,7 +7,7 @@ const SELF = /^self_(\d+)$/;
 export type Batch = { key: string; n: number; items: Summary[] };
 
 /** Findings the analyzer used to give without a good reason: not shown in older analyses either. */
-const WITHDRAWN = new Set(["straight_standing_leg"]);
+const WITHDRAWN = new Set(["straight_standing_leg", "fast_full_punches", "incomplete_elbow_rom"]);
 
 const pack = (items: Summary[]) => JSON.stringify({ v: 1, items });
 

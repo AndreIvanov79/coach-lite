@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Store, browserKV, memoryKV } from "./cloud.ts";
 import { advise, days, entryFrom, isRecord, lastEntry, loadDiary, putEntry, record, removeEntry, validateEntry, type Entry } from "./diary.ts";
-import { analyzerExercise, exerciseGroups, exerciseName, findingAdvice } from "./dictionary.ts";
+import { analyzerExercise, exerciseGroups, exerciseName, findingAdvice, findingTone } from "./dictionary.ts";
 import { embedUrl, readMessage } from "./embed.ts";
 import { putSelf, loadBatches, flatten } from "./progress.ts";
 import type { Summary } from "../../../shared/summary.ts";
@@ -24,7 +24,7 @@ test("lines are added, changed, removed and split over keys", async () => {
 test("a video fills the line: its reps, the weight of the last such set", () => {
   const diary = [set(2, { w: 62.5 }), set(1)], e = entryFrom(seen({ n: 10 }), diary);
   assert.equal(e.n, 10); assert.equal(e.w, 62.5); assert.equal(e.a, "sum1"); assert.equal(e.g, 1);
-  assert.equal(entryFrom(seen({ f: ["asymmetry"] }), diary, { w: 40 }).w, 40); assert.equal(entryFrom(seen({ f: ["asymmetry"] }), diary).g, undefined);
+  assert.equal(entryFrom(seen({ f: ["asymmetry"] }), diary, { w: 40 }).w, 40); assert.equal(entryFrom(seen({ f: ["arms_not_stretched"] }), diary).g, undefined);
   assert.equal(entryFrom(seen({ e: "plank", n: null, k: { hold: 42.4 }, f: [] }), []).q, 42);
 });
 test("advice: more weight only for even reps without mistakes", () => {
@@ -36,6 +36,13 @@ test("advice: more weight only for even reps without mistakes", () => {
   assert.equal(advise(set(1), seen({ f: ["set_slows"] }))?.key, "hard"); assert.equal(advise(set(1), null)?.key, "film"); assert.equal(advise(set(1), seen({ c: 40 }))?.key, "unsure");
   assert.equal(advise(set(1), seen({ k: { deepReps: 50, steadyReps: 8 } }))?.key, "keep", "half of the squats shallow: no more weight"); assert.equal(advise(null, null), null);
   assert.deepEqual(advise(set(1, { s: "r", e: "balance", w: undefined }), seen({ s: "r", f: ["rg_balance_short"] })), { key: "technique", fault: "rg_balance_short" });
+});
+test("advice depends on the goal and on the reps left", () => {
+  const faded = seen({ k: { steadyReps: 3 }, f: ["set_fades"] });
+  assert.deepEqual(advise(set(1), faded, "muscle"), { key: "tired", n: 3, of: 8 }); assert.deepEqual(advise(set(1), faded, "strength"), { key: "earlier", n: 3, of: 8 }); assert.equal(advise(set(1), faded, "health")?.key, "lighter"); assert.equal(advise(set(1), faded, "none")?.key, "lighter");
+  assert.equal(advise(set(1, { l: 0 }), seen())?.key, "limit"); assert.deepEqual(advise(set(1, { l: 2 }), seen()), { key: "close", n: 9 }); assert.equal(advise(set(1, { l: 4 }), seen())?.key, "heavier");
+  assert.equal(validateEntry(set(1, { l: 3 }))?.l, 3); assert.equal(validateEntry(set(1, { l: 9 }))?.l, undefined);
+  assert.equal(findingTone("asymmetry"), "info"); assert.equal(findingTone("press_not_locked"), "info"); assert.equal(findingTone("arms_not_stretched"), "attention"); assert.equal(findingTone("squat_above_parallel"), "info");
 });
 test("records: clean ones apart, the first set is none", () => {
   const diary = [set(4, { w: 80, n: 3 }), set(3, { w: 70, n: 5, g: 1 }), set(2, { w: 60, n: 8, g: 1 }), set(1, { w: 50, n: 10 })];

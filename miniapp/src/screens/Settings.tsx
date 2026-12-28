@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { LANGUAGES, LANGUAGE_NAMES, useLanguage, useT } from "../i18n/index.ts";
 import { LIMITS, type Store, type StoreState } from "../lib/cloud.ts";
-import type { Mode, Profile } from "../lib/profile.ts";
+import { GOALS, type Mode, type Profile } from "../lib/profile.ts";
+import { SPORT } from "../lib/app.ts";
 import { openExternal } from "../lib/telegram.ts";
 import { VERSION } from "../version.ts";
 import { documentUrl } from "./Consent.tsx";
@@ -26,6 +27,12 @@ export function Settings({ store, profile, sync, onChange }: { store: Store; pro
           {(["self", "coach"] as Mode[]).map(m => <button key={m} role="radio" aria-checked={profile.mode === m} className={profile.mode === m ? "on" : ""} onClick={() => onChange({ ...profile, mode: m })}>{t(m === "self" ? "mode.self" : "mode.coach")}</button>)}
         </div>
       </section>
+      {SPORT === "fitness" && <section className="group">
+        <h3>{t("goal.ask")}</h3>
+        <div className="segmented" role="radiogroup">
+          {GOALS.map(g => <button key={g} role="radio" aria-checked={profile.goal === g} className={profile.goal === g ? "on" : ""} onClick={() => onChange({ ...profile, goal: g })}>{t(`goal.${g}`)}</button>)}
+        </div>
+      </section>}
       <section className="group">
         <h3>{t("settings.documents")}</h3>
         <div className="list">

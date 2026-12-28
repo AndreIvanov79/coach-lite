@@ -60,6 +60,8 @@ const GENERIC = {
 };
 const tones = {};
 for (const m of code.matchAll(/systematicFault\("([a-z0-9_]+)"/g)) tones[m[1]] = "attention";
+// Observations: found like a fault, shown as a fact.
+for (const m of code.matchAll(/observed\(systematicFault\("([a-z0-9_]+)"/g)) tones[m[1]] = "info";
 for (const m of code.matchAll(/consistentStrength\("([a-z0-9_]+)"/g)) tones[m[1]] = "good";
 for (const m of code.matchAll(/code:\s*["']([a-z0-9_]+)["'],\s*tone:\s*["']([a-z]+)["']/g)) tones[m[1]] ??= m[2];
 // Tone chosen at run time in the analyzer (by size of the deviation): fixed here for the summary.
@@ -77,11 +79,12 @@ for (const key of Object.keys(dict.en)) {
 
 // What to do about a finding, in words that need no numbers: the Mini App shows it before the next set.
 const ADVICE = {
-  hip_sag: ["Таз провисает. Держите корпус прямой линией от плеч до стоп.", "The hips sag. Keep the body in one line from shoulders to feet.", "Bazinul coboară. Ține corpul drept de la umeri la tălpi."],
+  hip_sag: ["Таз провисает. Напрягите живот и ягодицы, тело в одну линию.", "The hips sag. Tighten the belly and glutes, the body in one line.", "Bazinul coboară. Încordează abdomenul și fesierii, corpul într-o linie."],
   hip_sag_hold: ["Таз провисает. Держите корпус прямой линией и закончите, когда не получается.", "The hips sag. Keep the body in one line and stop when you cannot.", "Bazinul coboară. Ține corpul drept și oprește-te când nu mai poți."],
-  asymmetry: ["Одна сторона работает глубже. Двигайте обе одинаково, при необходимости с меньшим весом.", "One side goes deeper. Move both the same way, with less weight if needed.", "O parte coboară mai mult. Mișcă-le la fel, cu greutate mai mică dacă e nevoie."],
-  incomplete_elbow_rom: ["Повтор не доводится до конца. Выпрямляйте руки полностью.", "The rep is cut short. Straighten the arms fully.", "Repetarea nu este completă. Întinde brațele până la capăt."],
-  set_fades: ["К концу подхода движение становится короче. Закончите раньше или возьмите меньший вес.", "The movement gets shorter by the end of the set. Finish earlier or take less weight.", "Mișcarea se scurtează spre final. Încheie mai devreme sau ia o greutate mai mică."],
+  asymmetry: ["Одна сторона сгибается глубже. Снимите ещё раз ровно спереди и сравните.", "One side bends deeper. Film again straight from the front and compare.", "O parte se îndoaie mai mult. Filmează din nou drept din față și compară."],
+  set_fades: ["К концу подхода движение короче: вы устали. Для роста мышц это нормально, для силы заканчивайте раньше.", "The movement gets shorter by the end: you are tired. Normal for muscle growth; for strength, stop earlier.", "Mișcarea se scurtează spre final: ai obosit. Normal pentru creșterea musculară; pentru forță, oprește-te mai devreme."],
+  arms_not_stretched: ["Дайте рукам вытянуться: растянутая часть движения полезна для мышц.", "Let the arms stretch out: the stretched part of the movement is good for the muscles.", "Lasă brațele să se întindă: partea întinsă a mișcării este utilă pentru mușchi."],
+  press_not_locked: ["Для роста мышц это не ошибка. Для силы и соревнований выпрямляйте руки полностью.", "Not a mistake for muscle growth. For strength and competition, straighten the arms fully.", "Nu e o greșeală pentru creșterea musculară. Pentru forță și competiții, întinde brațele complet."],
   guard_low: ["После каждого удара возвращайте кулак к лицу.", "Bring the fist back to the face after every punch.", "Adu pumnul înapoi la față după fiecare lovitură."],
   rg_split_small: ["Ноги немного не дошли до шпагата. Проверьте момент по видео: угол зависит от камеры.", "The legs are slightly short of a split. Check the moment in the video: the angle depends on the camera.", "Picioarele sunt puțin sub sfoară. Verifică momentul în video: unghiul depinde de cameră."],
   rg_split_medium: ["Ноги заметно не дошли до шпагата. Раскройте их раньше, до высшей точки прыжка.", "The legs are clearly short of a split. Open them earlier, before the top of the leap.", "Picioarele sunt clar sub sfoară. Deschide-le mai devreme, înainte de punctul maxim."],

@@ -10,7 +10,10 @@ export const CONSENT_VERSION = 0;
 export const PROFILE_KEY = "profile";
 
 export type Mode = "self" | "coach";
-export type Profile = { v: 1; lang?: Language; mode?: Mode; accepted?: { version: number; at: string } };
+/** What the strength training is for: the advice after a set depends on it. */
+export const GOALS = ["muscle", "strength", "health"] as const;
+export type FitnessGoal = (typeof GOALS)[number];
+export type Profile = { v: 1; /** "none": asked, not chosen. */ goal?: FitnessGoal | "none"; lang?: Language; mode?: Mode; accepted?: { version: number; at: string } };
 
 /** Tolerant: anything broken or unknown becomes "not set" rather than an error. */
 export function parseProfile(value: unknown): Profile {
@@ -19,6 +22,7 @@ export function parseProfile(value: unknown): Profile {
   const o = value as Record<string, unknown>;
   if (typeof o.lang === "string" && (LANGUAGES as readonly string[]).includes(o.lang)) p.lang = o.lang as Language;
   if (o.mode === "self" || o.mode === "coach") p.mode = o.mode;
+  if (o.goal === "none" || (GOALS as readonly unknown[]).includes(o.goal)) p.goal = o.goal as FitnessGoal | "none";
   const a = o.accepted as Record<string, unknown> | undefined;
   if (a && Number.isInteger(a.version) && typeof a.at === "string" && !Number.isNaN(Date.parse(a.at))) p.accepted = { version: a.version as number, at: a.at };
   return p;

@@ -28,10 +28,12 @@ const only = arg("only", "");
 if (!only || only === "gym") {
   const b = await launch(arg("gymcam")), p = await start(b, "gym", 31);
   await p.click("button:has-text('Начать подход')"); await shot(p, "1-exercises"); await p.click("button.row:text-is('Приседания до параллели›') , button.row:has-text('Приседания до параллели')");
+  await p.waitForSelector("text=Какая у вас цель?"); await shot(p, "2-goal"); await p.click(".chip:text-is('Мышцы')"); await p.waitForTimeout(300); assert.equal(await p.locator("text=Какая у вас цель?").count(), 0, "asked once"); assert.equal(JSON.parse((await p.evaluate(() => window.__tg.cloud())).profile).goal, "muscle");
   await p.fill("#kg", "60"); await shot(p, "2-set"); await p.setInputFiles("input[type=file]", arg("gym"));
   await p.frameLocator(".analyzer iframe").locator("text=Не закрывайте приложение").waitFor({ timeout: 60000 }); await p.waitForTimeout(6000); await shot(p, "3-analysing"); assert.ok(await p.evaluate(() => window.__awake > 0), "the screen stays on"); await p.waitForSelector("text=Записано", LONG); await p.waitForTimeout(500); await shot(p, "4-written");
   const [line] = await cloud(p, "log_"), [sum] = await cloud(p, "self_"); assert.equal(line.w, 60); assert.equal(line.n, 10); assert.equal(line.e, "squat"); assert.equal(line.a, sum.id); assert.equal(line.g, 1); assert.equal(sum.k.steadyReps, 10); assert.equal(sum.k.deepReps, 100);
   await p.waitForSelector("text=Можно попробовать 62,5 кг"); assert.equal(await p.locator(".rest").count(), 0, "a picked video starts no rest");
+  await p.click("role=radio[name='2']"); await p.waitForSelector("text=попробуйте повторов: 11"); await p.waitForTimeout(400); assert.equal((await cloud(p, "log_"))[0].l, 2); await shot(p, "4b-left"); await p.click("role=radio[name='2']"); await p.waitForSelector("text=Можно попробовать 62,5 кг"); await p.waitForTimeout(400); assert.equal((await cloud(p, "log_"))[0].l, undefined);
   await p.click("button[aria-label='Вес, кг +']"); await p.waitForTimeout(300); assert.equal((await cloud(p, "log_"))[0].w, 62.5); await p.click("button[aria-label='Вес, кг −']");
   await p.click("button:has-text('Видео со скелетом')"); await p.waitForTimeout(1500); await shot(p, "5-skeleton");
   { const f = p.frameLocator(".analyzer iframe"), size = async () => { const b = await f.locator("#player-section").boundingBox(); return [Math.round(b.width), Math.round(b.height)]; }, native = () => p.evaluate(() => !!document.fullscreenElement || !!document.querySelector(".analyzer iframe").contentDocument.fullscreenElement);
