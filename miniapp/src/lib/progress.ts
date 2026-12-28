@@ -6,6 +6,9 @@ import { validateSummary, type Summary } from "../../../shared/summary.ts";
 const SELF = /^self_(\d+)$/;
 export type Batch = { key: string; n: number; items: Summary[] };
 
+/** Findings the analyzer used to give without a good reason: not shown in older analyses either. */
+const WITHDRAWN = new Set(["straight_standing_leg"]);
+
 const pack = (items: Summary[]) => JSON.stringify({ v: 1, items });
 
 export function parseBatch(key: string, text: string | null): Batch | null {
@@ -13,7 +16,8 @@ export function parseBatch(key: string, text: string | null): Batch | null {
   if (!m || !text) return null;
   try {
     const raw = JSON.parse(text) as { v?: number; items?: unknown[] };
-    const items = (raw?.v === 1 && Array.isArray(raw.items) ? raw.items : []).map(validateSummary).filter((s): s is Summary => !!s);
+    const items = (raw?.v === 1 && Array.isArray(raw.items) ? raw.items : []).map(validateSummary).filter((s): s is Summary => !!s)
+      .map(s => s.f.some(c => WITHDRAWN.has(c)) ? { ...s, f: s.f.filter(c => !WITHDRAWN.has(c)) } : s);
     return { key, n: Number(m[1]), items };
   } catch { return null; }
 }

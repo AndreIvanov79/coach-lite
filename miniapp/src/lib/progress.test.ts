@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Store, browserKV, memoryKV } from "./cloud.ts";
-import { flatten, loadBatches, planSave, removeSelf, previous, saveSelf, series } from "./progress.ts";
+import { flatten, loadBatches, planSave, removeSelf, parseBatch, previous, saveSelf, series } from "./progress.ts";
 import { change, exerciseName, figureName, keyFigures, findingTitle, findingTone, formatFigure } from "./dictionary.ts";
 import { encodeSummary, decodeSummary, toSummary, type Summary } from "../../../shared/summary.ts";
 import { readFileSync } from "node:fs";
@@ -10,7 +10,7 @@ const fixtures = JSON.parse(readFileSync(new URL("../../../shared/fixtures/repor
 const summary = (i: number, over: Partial<Summary> = {}): Summary => ({
   v: 1, id: "rep-" + i, a: "Ab12", s: "b", e: "bag", t: 29906000 + i * 1440, d: 209, c: 100, n: 20 + i,
   k: { strikes: 20 + i, guardAtStrike: -0.35 + i / 100, extension: 165 + i, punchSpeed: 1180 + i, rotationBest: 50, stanceWidth: 1.64, headMovement: 0.95 },
-  f: ["guard_drop", "straight_standing_leg", "head_moves"], ...over
+  f: ["guard_drop", "incomplete_extension", "head_moves"], ...over
 });
 const store = async () => { const cloud = memoryKV(); const s = new Store(cloud, browserKV(null)); await s.init(); return { s, cloud }; };
 
@@ -72,4 +72,9 @@ test("only the key figures are shown, compared with the previous analysis of the
   assert.equal(previous([a, b, other], b)?.id, a.id); assert.equal(previous([a, b, other], a), null); assert.equal(previous([a, b, other], other), null);
   assert.equal(change("b", "guardDrops", 60, 30), "better"); assert.equal(change("b", "handsLow", 30, 34), "same"); assert.equal(change("b", "punchSpeed", 1200, 900), "worse"); assert.equal(change("f", "cycleTime", 2, 4), null);
   assert.equal(figureName("punchSpeed", "ru"), "Самый быстрый джеб или кросс");
+});
+
+test("a withdrawn finding disappears from saved analyses", () => {
+  const b = parseBatch("self_1", JSON.stringify({ v: 1, items: [summary(1, { f: ["guard_drop", "straight_standing_leg"] })] }));
+  assert.deepEqual(b?.items[0].f, ["guard_drop"]);
 });
