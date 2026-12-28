@@ -28,7 +28,7 @@ export function SetScreen({ s, e, diary, items, entry, videoOpen, onCamera, onFi
   const fields = (x: Values): Partial<Entry> => s === "f" ? { w: weight(x.w) } : {};
   const change = (part: Partial<Values>) => {
     const x = { ...v, ...part }; if (x.ok > x.n) x.ok = x.n; setV(x); if (!entry) return;
-    const next: Entry = { ...entry, n: x.n }; if (s === "f") { const w = weight(x.w); if (w) next.w = w; else delete next.w; if (entry.n === undefined && !("n" in part)) delete next.n; } else if ("ok" in part || entry.ok !== undefined) next.ok = x.ok;
+    const next: Entry = { ...entry, ...("n" in part || entry.n !== undefined ? { n: x.n } : {}) }; if (s === "f") { const w = weight(x.w); if (w) next.w = w; else delete next.w; } else if ("ok" in part || entry.ok !== undefined) next.ok = x.ok;
     onSave(next, false);
   };
   const write = () => { const x: Entry = { id: newId(), t: nowMinutes(), s, e, n: v.n, ...fields(v) }; if (x.w === undefined) delete x.w; if (s === "r") x.ok = v.ok; haptic("success"); onSave(x, true); };
@@ -42,7 +42,7 @@ export function SetScreen({ s, e, diary, items, entry, videoOpen, onCamera, onFi
   return (
     <div className="screen">
       <div className="title-row"><h1>{e === "auto" ? t("set.auto") : entryName({ s, e }, t, lang)}</h1><button className="chip" onClick={onRename}>{t(e === "auto" && entry ? "set.name" : "set.change")}</button></div>
-      {entry && <div className="card done-card"><span className="hint">{t("set.saved")}</span><p className="summary__count">{entryValue(entry, t, lang) || "—"}</p>{isRecord(diary, entry) && <p>{t(entry.g ? "set.recordClean" : "set.record")}</p>}{s === "f" && !entry.w && <p className="hint">{t("set.addWeight")}</p>}</div>}
+      {entry && <div className="card done-card"><span className="hint">{t("set.saved")}</span><p className="summary__count">{entryValue(entry, t, lang) || "—"}</p>{isRecord(diary, entry) && <p>{t(entry.g ? "set.recordClean" : "set.record")}</p>}{s === "f" && entry.n === undefined && entry.q === undefined ? <p>{t("set.noReps")}</p> : s === "f" && !entry.w && <p className="hint">{t("set.addWeight")}</p>}</div>}
       {!entry && last && <div className="card"><span className="hint">{t("set.last", { d: new Date(last.t * 60000).toLocaleDateString(lang, { day: "numeric", month: "long" }) })}</span><p className="summary__count">{entryValue(last, t, lang)}</p>{focus && <p>{findingTitle(focus, lang)}</p>}</div>}
       {entry && faults.length > 0 && <ul className="findings">{faults.map(c => <li key={c} className={"finding finding--" + findingTone(c)}><span className="dot" aria-hidden="true" /><span>{findingTitle(c, lang)}{findingTone(c) === "attention" && findingAdvice(c, lang) && <small className="finding__do">{findingAdvice(c, lang)}</small>}</span></li>)}</ul>}
       {advice && !(entry && advice.key === "film") && <div className="card next"><span className="hint">{t(entry ? "next.after" : "next.now")}</span><p>{adviceText(advice, t, lang)}</p>
@@ -54,7 +54,7 @@ export function SetScreen({ s, e, diary, items, entry, videoOpen, onCamera, onFi
           <button className="stepper__button" aria-label={t("set.weight") + " −"} disabled={!weight(v.w)} onClick={() => bump(-step)}>−</button>
           <input id="kg" className="stepper__input" inputMode="decimal" value={v.w} placeholder="0" onChange={x => change({ w: x.target.value.replace(/[^\d.,]/g, "").slice(0, 6) })} />
           <button className="stepper__button" aria-label={t("set.weight") + " +"} onClick={() => bump(step)}>+</button></div>}
-        {(s === "r" || !entry || entry.n !== undefined) && count(t(s === "f" ? "set.reps" : "set.attempts"), v.n, REPS_MAX, n => change({ n }))}
+        {(s === "r" || !entry || entry.q === undefined) && count(t(s === "f" ? "set.reps" : "set.attempts"), v.n, REPS_MAX, n => change({ n }))}
         {s === "r" && count(t("set.clean"), v.ok, v.n, ok => change({ ok }))}
       </div>
       {entry ? <>

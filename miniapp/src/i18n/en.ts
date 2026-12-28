@@ -46,6 +46,7 @@ export const en: Record<StringKey, string> = {
   "set.saved": "Written down",
   "set.record": "🏆 New record",
   "set.recordClean": "🏆 New record, no mistakes in the video",
+  "set.noReps": "The reps could not be counted from the video. Enter them yourself.",
   "set.addWeight": "Enter the weight if there was one.",
   "set.last": "Last time, {d}",
   "set.weight": "Weight, kg",

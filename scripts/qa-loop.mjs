@@ -15,7 +15,7 @@ const server = http.createServer(async (req, res) => { try {
 await new Promise(r => server.listen(0, "127.0.0.1", r)); const base = "http://127.0.0.1:" + server.address().port + "/coach-lite/", mock = await fs.readFile("miniapp/test/telegram-mock.js", "utf8"), errors = [];
 const launch = cam => chromium.launch({ executablePath: arg("chrome"), args: ["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", ...(cam ? ["--use-file-for-fake-video-capture=" + path.resolve(cam)] : [])] });
 async function start(browser, app, user) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, permissions: ["camera"] });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, permissions: ["camera"], serviceWorkers: "block" });
   await ctx.route("https://telegram.org/**", r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" })); await ctx.addInitScript({ content: "if (window.parent === window) {" + mock + "}" });
   await ctx.addInitScript(() => setInterval(() => document.querySelector("#who:not([hidden]) #who-skip")?.click(), 300));
   const p = await ctx.newPage(); p.on("pageerror", e => errors.push(String(e))); p.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
@@ -39,7 +39,8 @@ if (!only || only === "gym") {
   // Filmed with the camera, analysed from the recording.
   await p.click("button:has-text('Ещё подход')"); await p.click("button:has-text('Снять')"); const f = p.frameLocator(".analyzer iframe"); await f.locator("#live-start:enabled").waitFor(LONG); await p.waitForTimeout(3000); await shot(p, "8-camera");
   await f.locator("#live-start").click(); await p.waitForTimeout(24000); await f.locator("#live-stop").click(); await p.waitForSelector("text=Записано", LONG); await p.waitForTimeout(300); await shot(p, "9-filmed");
-  const lines = await cloud(p, "log_"); console.log("filmed:", JSON.stringify(lines.at(-1))); assert.equal(lines.length, 3); assert.ok(lines.at(-1).a); assert.equal(await p.locator(".rest").count(), 1);
+  if (arg("dump")) await fs.writeFile(arg("dump"), await p.frames().find(f => f.url().includes("Sport-coach-browser")).evaluate(() => JSON.stringify(window.__sportCoach.report())));
+  const lines = await cloud(p, "log_"); console.log("filmed:", JSON.stringify(lines.at(-1))); assert.equal(lines.length, 3); assert.ok(lines.at(-1).a); assert.ok(lines.at(-1).n >= 7, "reps of the filmed set: " + lines.at(-1).n);
   await p.evaluate(() => window.__tg.back()); await p.waitForSelector("text=Дальше"); await p.waitForTimeout(300); await shot(p, "10-home"); assert.equal(await p.locator(".analyzer").count(), 0, "the analyzer is closed"); assert.equal(await p.locator("button.item").count(), 3);
   await p.reload(); await p.waitForSelector("button.item"); assert.equal(await p.locator("button.item").count(), 3, "after a restart");
   await b.close(); console.log("gym: picked and filmed sets write themselves down; weight, advice, record, rest");

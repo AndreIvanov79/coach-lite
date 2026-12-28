@@ -46,6 +46,7 @@ export const ro: Record<StringKey, string> = {
   "set.saved": "Notat",
   "set.record": "🏆 Record nou",
   "set.recordClean": "🏆 Record nou, fără greșeli în video",
+  "set.noReps": "Repetările nu s-au putut număra din video. Introdu-le tu.",
   "set.addWeight": "Introdu greutatea, dacă a fost.",
   "set.last": "Data trecută, {d}",
   "set.weight": "Greutate, kg",
