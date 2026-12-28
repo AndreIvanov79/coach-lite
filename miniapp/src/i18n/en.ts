@@ -166,7 +166,7 @@ export const en: Record<StringKey, string> = {
   "home.pickSport": "What are we analysing?",
   "home.analyzerNote": "The analysis opens in the browser. After it, tap “Save to card” and the result comes back here.",
   "sport.fitness": "Fitness",
-  "sport.boxing": "Boxing",
+  "sport.boxing": "Boxing, Kickboxing, Muay Thai",
   "sport.rg": "Rhythmic gymnastics",
   "received.title": "Analysis received",
   "received.forSelf": "For “My progress”",

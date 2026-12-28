@@ -308,7 +308,7 @@ function Header({ mode, onMode, onSettings }: { mode: Mode; onMode: () => void; 
   const t = useT();
   return (
     <header className="header">
-      <span className="header__title">{t("app.name.own")}</span>
+      <span className="header__title">{t("app.name.own")}{SPORT === "boxing" && <small>{t("sport.boxing")}</small>}</span>
       <button className="chip" onClick={onMode} aria-label={t("mode.switch")}>{t(mode === "coach" ? "mode.coach" : "mode.self")}<span aria-hidden="true"> ⇄</span></button>
       <button className="icon-button" onClick={onSettings} aria-label={t("app.settings")} title={t("app.settings")}>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>

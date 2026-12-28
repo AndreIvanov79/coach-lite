@@ -166,7 +166,7 @@ export const ro: Record<StringKey, string> = {
   "home.pickSport": "Ce analizăm?",
   "home.analyzerNote": "Analiza se deschide în browser. După ea apasă „Salvează în fișă” și rezultatul revine aici.",
   "sport.fitness": "Fitness",
-  "sport.boxing": "Box",
+  "sport.boxing": "Box, kickboxing, muay thai",
   "sport.rg": "Gimnastică ritmică",
   "received.title": "Analiză primită",
   "received.forSelf": "Pentru „Progresul meu”",
