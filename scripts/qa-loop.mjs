@@ -33,7 +33,12 @@ if (!only || only === "gym") {
   const [line] = await cloud(p, "log_"), [sum] = await cloud(p, "self_"); assert.equal(line.w, 60); assert.equal(line.n, 10); assert.equal(line.e, "squat"); assert.equal(line.a, sum.id); assert.equal(line.g, 1); assert.equal(sum.k.steadyReps, 10); assert.equal(sum.k.deepReps, 100);
   await p.waitForSelector("text=Можно попробовать 62,5 кг"); assert.equal(await p.locator(".rest").count(), 0, "a picked video starts no rest");
   await p.click("button[aria-label='Вес, кг +']"); await p.waitForTimeout(300); assert.equal((await cloud(p, "log_"))[0].w, 62.5); await p.click("button[aria-label='Вес, кг −']");
-  await p.click("button:has-text('Видео со скелетом')"); await p.waitForTimeout(1500); await shot(p, "5-skeleton"); await p.evaluate(() => window.__tg.back()); await p.waitForSelector("text=Записано");
+  await p.click("button:has-text('Видео со скелетом')"); await p.waitForTimeout(1500); await shot(p, "5-skeleton");
+  { const f = p.frameLocator(".analyzer iframe"), size = async () => { const b = await f.locator("#player-section").boundingBox(); return [Math.round(b.width), Math.round(b.height)]; }, native = () => p.evaluate(() => !!document.fullscreenElement || !!document.querySelector(".analyzer iframe").contentDocument.fullscreenElement);
+    await f.locator("#fullscreen").click(); assert.deepEqual(await size(), [390, 780], "the video covers the screen"); assert.equal(await native(), false, "without the phone's own fullscreen"); await shot(p, "5b-fullscreen");
+    await f.locator("#fullscreen-close").click(); assert.ok((await size())[1] < 700, "the cross brings it back");
+    await f.locator("#fullscreen").click(); await p.evaluate(() => window.__tg.back()); await p.waitForTimeout(200); assert.ok((await size())[1] < 700, "Back leaves only the full screen"); }
+  await p.evaluate(() => window.__tg.back()); await p.waitForSelector("text=Записано");
   await p.click("button:has-text('Ещё подход')"); await p.waitForSelector("text=В прошлый раз"); await shot(p, "6-next-set"); await p.click("button:has-text('Поставить 62,5 кг')");
   // Without a video: the rest starts by itself.
   await p.click("button:has-text('Записать без видео')"); await p.waitForSelector(".rest"); await p.waitForSelector("text=Новый рекорд"); await shot(p, "7-manual");

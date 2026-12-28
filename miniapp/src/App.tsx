@@ -183,6 +183,9 @@ export function App() {
     else setScreen({ name: "detail", id: summary.id });
   }, [boot, shot, diary, screen, putLine]);
   const closeShot = useCallback(async () => {
+    // Back first leaves the full-screen video (the analyzer is a page of this same site).
+    const full = document.querySelector<HTMLIFrameElement>(".analyzer iframe")?.contentDocument?.querySelector<HTMLButtonElement>("#fullscreen-close:not([hidden])");
+    if (full) { full.click(); return; }
     if (busy.current && !await confirmDialog(translate(lang, "frame.stop"))) return;
     busy.current = false; setShotShown(false); if (!shot?.result) setShot(null);
   }, [lang, shot]);
