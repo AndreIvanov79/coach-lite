@@ -51,6 +51,15 @@ export async function saveSelf(store: Store, summary: Summary): Promise<"saved" 
   return "saved";
 }
 
+/** A result straight from the analyzer inside the app: the same report again (another athlete chosen) replaces the old one. */
+export async function putSelf(store: Store, summary: Summary): Promise<void> {
+  const found = (await loadBatches(store)).find(b => b.items.some(s => s.id === summary.id));
+  if (!found) { await saveSelf(store, summary); return; }
+  const text = pack(found.items.map(s => s.id === summary.id ? summary : s));
+  if (text.length <= LIMITS.valueLength) return store.write(found.key, text);
+  await removeSelf(store, summary.id); await saveSelf(store, summary);
+}
+
 export async function removeSelf(store: Store, id: string): Promise<boolean> {
   for (const b of await loadBatches(store)) {
     if (!b.items.some(s => s.id === id)) continue;

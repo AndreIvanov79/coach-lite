@@ -1,6 +1,6 @@
 import { useLanguage, useT } from "../i18n/index.ts";
 import { SPORT_NAME, type Summary } from "../../../shared/summary.ts";
-import { exerciseName, figureName, findingTitle, findingTone, change, formatFigure, keyFigures } from "../lib/dictionary.ts";
+import { findingAdvice, exerciseName, figureName, findingTitle, findingTone, change, formatFigure, keyFigures } from "../lib/dictionary.ts";
 
 export function summaryTitle(s: Summary, lang: ReturnType<typeof useLanguage>, t: ReturnType<typeof useT>): string {
   return exerciseName(s, lang) ?? t(("sport." + SPORT_NAME[s.s]) as "sport.fitness");
@@ -28,7 +28,7 @@ export function SummaryView({ summary, before, selected, onSelect }: { summary: 
         <section className="group">
           <h3>{t("summary.findings")}</h3>
           <ul className="findings">
-            {summary.f.map(code => <li key={code} className={"finding finding--" + findingTone(code)}><span className="dot" aria-hidden="true" />{findingTitle(code, lang)}</li>)}
+            {summary.f.map(code => <li key={code} className={"finding finding--" + findingTone(code)}><span className="dot" aria-hidden="true" /><span>{findingTitle(code, lang)}{!boxing && findingTone(code) === "attention" && findingAdvice(code, lang) && <small className="finding__do">{findingAdvice(code, lang)}</small>}</span></li>)}
           </ul>
         </section>
       ) : <p className="hint">{t("summary.noFindings")}</p>}

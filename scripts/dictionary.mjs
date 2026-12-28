@@ -47,6 +47,7 @@ for (const key of Object.keys(dict.en)) {
 // because a summary carries the code without its numbers.
 const GENERIC = {
   hold: ["Удержание позы", "Hold", "Menținere"],
+  set_fades: ["К концу подхода движение короче", "The movement gets shorter by the end", "Mișcarea se scurtează spre final"],
   rg_split_small: ["Шпагат: малый недотяг", "Split: slightly short", "Sfoară: abatere mică"],
   rg_split_medium: ["Шпагат: средний недотяг", "Split: moderately short", "Sfoară: abatere medie"],
   rg_split_large: ["Шпагат: большой недотяг", "Split: well short", "Sfoară: abatere mare"],
@@ -74,10 +75,33 @@ for (const key of Object.keys(dict.en)) {
   findings[c] = { title, tone: tones[c] ?? "info" };
 }
 
+// What to do about a finding, in words that need no numbers: the Mini App shows it before the next set.
+const ADVICE = {
+  hip_sag: ["Таз провисает. Держите корпус прямой линией от плеч до стоп.", "The hips sag. Keep the body in one line from shoulders to feet.", "Bazinul coboară. Ține corpul drept de la umeri la tălpi."],
+  hip_sag_hold: ["Таз провисает. Держите корпус прямой линией и закончите, когда не получается.", "The hips sag. Keep the body in one line and stop when you cannot.", "Bazinul coboară. Ține corpul drept și oprește-te când nu mai poți."],
+  asymmetry: ["Одна сторона работает глубже. Двигайте обе одинаково, при необходимости с меньшим весом.", "One side goes deeper. Move both the same way, with less weight if needed.", "O parte coboară mai mult. Mișcă-le la fel, cu greutate mai mică dacă e nevoie."],
+  incomplete_elbow_rom: ["Повтор не доводится до конца. Выпрямляйте руки полностью.", "The rep is cut short. Straighten the arms fully.", "Repetarea nu este completă. Întinde brațele până la capăt."],
+  set_fades: ["К концу подхода движение становится короче. Закончите раньше или возьмите меньший вес.", "The movement gets shorter by the end of the set. Finish earlier or take less weight.", "Mișcarea se scurtează spre final. Încheie mai devreme sau ia o greutate mai mică."],
+  guard_low: ["После каждого удара возвращайте кулак к лицу.", "Bring the fist back to the face after every punch.", "Adu pumnul înapoi la față după fiecare lovitură."],
+  rg_split_small: ["Ноги немного не дошли до шпагата. Проверьте момент по видео: угол зависит от камеры.", "The legs are slightly short of a split. Check the moment in the video: the angle depends on the camera.", "Picioarele sunt puțin sub sfoară. Verifică momentul în video: unghiul depinde de cameră."],
+  rg_split_medium: ["Ноги заметно не дошли до шпагата. Раскройте их раньше, до высшей точки прыжка.", "The legs are clearly short of a split. Open them earlier, before the top of the leap.", "Picioarele sunt clar sub sfoară. Deschide-le mai devreme, înainte de punctul maxim."],
+  rg_split_large: ["Ноги далеко от шпагата. Сначала добейтесь раскрытия у опоры, потом в прыжке.", "The legs are far from a split. Get the opening at a support first, then in the leap.", "Picioarele sunt departe de sfoară. Obține deschiderea la sprijin, apoi în săritură."],
+  rg_balance_short: ["Форма держится меньше секунды. Зафиксируйте её и только потом выходите.", "The shape is held for less than a second. Fix it before you leave it.", "Forma ține mai puțin de o secundă. Fixeaz-o înainte de a ieși."]
+};
+for (const c of Object.keys(findings)) {
+  const detail = ADVICE[c] ? Object.fromEntries(LANGS.map((l, i) => [l, ADVICE[c][i]])) : dict.en[`f.${c}.d`] ? pick(`f.${c}.d`) : null;
+  if (detail && !Object.values(detail).some(t => /\{\w+\}/.test(t))) findings[c].detail = detail;
+}
+// Which exercise of the analyzer's list looks for a recognised movement: the diary names a bench press, the analyzer is told "press".
+const { profiles } = await import(pathToFileURL(path.join(root, "src/profiles.ts")).href);
+const groups = { wall_sit: "hold", leg_press: "leg" };
+for (const e of profiles.fitness.exercises) for (const c of e.candidates ?? []) groups[c] ??= e.id;
+groups.squat_full = "squat_full";
+
 // Summaries saved earlier may carry figures and findings the analyzer no longer has: their names stay.
 const file = new URL("../shared/dictionary.json", import.meta.url);
 const old = JSON.parse(await fs.readFile(file, "utf8").catch(() => "{}"));
-const out = { source: "sport-coach-browser", key, exercises: { ...old.exercises, ...exercises }, scalars: { ...old.scalars, ...scalars }, units: { ...old.units, ...units }, findings: { ...old.findings, ...findings } };
+const out = { source: "sport-coach-browser", key, groups, exercises: { ...old.exercises, ...exercises }, scalars: { ...old.scalars, ...scalars }, units: { ...old.units, ...units }, findings: { ...old.findings, ...findings } };
 await fs.writeFile(file, JSON.stringify(out, null, 1) + "\n");
 console.log(`shared/dictionary.json: ${Object.keys(exercises).length} exercises, ${Object.keys(scalars).length} figures, ${Object.keys(findings).length} findings` +
   (unnamed.length ? `; left out (titles need numbers): ${unnamed.join(", ")}` : ""));

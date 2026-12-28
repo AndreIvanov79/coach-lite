@@ -10,7 +10,7 @@ import { previous, series } from "../lib/progress.ts";
 import { confirmDialog } from "../lib/telegram.ts";
 
 /** One saved analysis: what to work on, the drills for it, and the progress chart of the chosen figure and "Delete". */
-export function Detail({ summary, items, onDrill, onDelete }: { onDrill: (w: Workout, title: string, note: string) => void; summary: Summary; items: Summary[]; onDelete: (id: string) => void }) {
+export function Detail({ summary, items, onDrill, onDelete, onVideo }: { /** The video with the skeleton is still open. */ onVideo?: () => void; onDrill: (w: Workout, title: string, note: string, e: string) => void; summary: Summary; items: Summary[]; onDelete: (id: string) => void }) {
   const t = useT(), lang = useLanguage();
   const first = keyFigures(summary)[0]?.[0] ?? null;
   const chart = useRef<HTMLElement>(null);
@@ -19,6 +19,7 @@ export function Detail({ summary, items, onDrill, onDelete }: { onDrill: (w: Wor
   return (
     <div className="screen">
       <SummaryView summary={summary} before={previous(items, summary)} selected={figure} onSelect={id => { setFigure(id); chart.current?.scrollIntoView({ behavior: "smooth", block: "center" }); }} />
+      {onVideo && <button className="button button--soft" onClick={onVideo}>{t("set.video")}</button>}
       <Drills summary={summary} onDrill={onDrill} />
       {figure && (
         <section className="card chart-card" ref={chart}>

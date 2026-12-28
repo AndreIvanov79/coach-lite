@@ -36,6 +36,10 @@
     "better": "up",
     "step": 10
    },
+   "steadyReps": {
+    "better": "up",
+    "step": 1
+   },
    "hold": {
     "better": "up",
     "step": 2
@@ -75,6 +79,46 @@
     "step": 0.1
    }
   }
+ },
+ "groups": {
+  "wall_sit": "hold",
+  "leg_press": "leg",
+  "squat": "squat",
+  "lunge": "lunge",
+  "split_squat": "lunge",
+  "deadlift": "hinge",
+  "good_morning": "hinge",
+  "kettlebell_swing": "hinge",
+  "hyperextension": "hinge",
+  "bent_over_row": "pull",
+  "cable_row": "pull",
+  "lat_pulldown": "pull",
+  "pullup": "pullup",
+  "overhead_press": "press",
+  "bench_press": "press",
+  "chest_press": "press",
+  "pushup": "pushup",
+  "dip": "pushup",
+  "bicep_curl": "curl",
+  "tricep_pushdown": "extension",
+  "lateral_raise": "raise",
+  "front_raise": "raise",
+  "leg_extension": "leg",
+  "leg_curl": "leg",
+  "calf_raise": "calf",
+  "crunch": "core",
+  "situp": "core",
+  "lying_leg_raise": "core",
+  "hanging_leg_raise": "core",
+  "superman": "core",
+  "glute_bridge": "core",
+  "hip_thrust": "core",
+  "plank": "hold",
+  "side_plank": "hold",
+  "burpee": "cardio",
+  "mountain_climber": "cardio",
+  "jumping_jack": "cardio",
+  "squat_full": "squat_full"
  },
  "exercises": {
   "fitness.auto": {
@@ -849,6 +893,15 @@
     "en": "Full-depth squats",
     "ro": "Genuflexiuni complete"
    }
+  },
+  "steadyReps": {
+   "unit": "count",
+   "digits": 0,
+   "name": {
+    "ru": "Ровных повторов",
+    "en": "Even reps",
+    "ro": "Repetări egale"
+   }
   }
  },
  "units": {
@@ -969,7 +1022,12 @@
     "en": "View: front or back",
     "ro": "Unghi de filmare: din față sau din spate"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "Хорошо для симметрии и ширины стойки; углы сгибания в плоскости движения занижаются.",
+    "en": "Good for symmetry and stance width; flexion angles in the movement plane are underestimated.",
+    "ro": "Bun pentru simetrie și lățimea poziției; unghiurile de flexie din planul mișcării sunt subestimate."
+   }
   },
   "view_side": {
    "title": {
@@ -977,7 +1035,12 @@
     "en": "View: side",
     "ro": "Unghi de filmare: din lateral"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "Хорошо для углов сгибания; симметрию сторон по такому ракурсу не оцениваем.",
+    "en": "Good for flexion angles; left–right symmetry is not assessed from this view.",
+    "ro": "Bun pentru unghiurile de flexie; simetria stânga–dreapta nu se evaluează din acest unghi."
+   }
   },
   "view_oblique": {
    "title": {
@@ -985,7 +1048,12 @@
     "en": "View: oblique",
     "ro": "Unghi de filmare: oblic"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "Углы искажены проекцией. Для точных измерений снимайте строго сбоку или спереди.",
+    "en": "Angles are distorted by projection. Film strictly from the side or the front for accurate figures.",
+    "ro": "Unghiurile sunt distorsionate de proiecție. Filmează strict din lateral sau din față."
+   }
   },
   "hip_sag": {
    "title": {
@@ -993,7 +1061,12 @@
     "en": "Hips sag in support",
     "ro": "Bazinul se lasă în sprijin"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Таз провисает. Держите корпус прямой линией от плеч до стоп.",
+    "en": "The hips sag. Keep the body in one line from shoulders to feet.",
+    "ro": "Bazinul coboară. Ține corpul drept de la umeri la tălpi."
+   }
   },
   "body_line_held": {
    "title": {
@@ -1009,7 +1082,12 @@
     "en": "Hips sag in the plank",
     "ro": "Bazinul se lasă în planșă"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Таз провисает. Держите корпус прямой линией и закончите, когда не получается.",
+    "en": "The hips sag. Keep the body in one line and stop when you cannot.",
+    "ro": "Bazinul coboară. Ține corpul drept și oprește-te când nu mai poți."
+   }
   },
   "body_line_held_hold": {
    "title": {
@@ -1017,7 +1095,12 @@
     "en": "Straight plank line",
     "ro": "Linie dreaptă în planșă"
    },
-   "tone": "good"
+   "tone": "good",
+   "detail": {
+    "ru": "Таз держится на линии плечи–стопы большую часть удержания.",
+    "en": "The hips stay on the shoulder–ankle line for most of the hold.",
+    "ro": "Bazinul rămâne pe linia umeri–glezne cea mai mare parte a menținerii."
+   }
   },
   "asymmetry": {
    "title": {
@@ -1025,7 +1108,12 @@
     "en": "Left–right asymmetry",
     "ro": "Asimetrie stânga–dreapta"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Одна сторона работает глубже. Двигайте обе одинаково, при необходимости с меньшим весом.",
+    "en": "One side goes deeper. Move both the same way, with less weight if needed.",
+    "ro": "O parte coboară mai mult. Mișcă-le la fel, cu greutate mai mică dacă e nevoie."
+   }
   },
   "symmetric": {
    "title": {
@@ -1041,7 +1129,12 @@
     "en": "Arms do not extend fully",
     "ro": "Brațele nu se extind complet"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Повтор не доводится до конца. Выпрямляйте руки полностью.",
+    "en": "The rep is cut short. Straighten the arms fully.",
+    "ro": "Repetarea nu este completă. Întinde brațele până la capăt."
+   }
   },
   "full_elbow_rom": {
    "title": {
@@ -1073,7 +1166,12 @@
     "en": "Tempo varies",
     "ro": "Ritmul variază"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Длительности циклов заметно различаются. Посмотрите отмеченный момент: было ли изменение темпа намеренным.",
+    "en": "Cycle durations differ noticeably. Check the marked moment: was the change intentional?",
+    "ro": "Duratele ciclurilor diferă vizibil. Verifică momentul marcat: schimbarea a fost intenționată?"
+   }
   },
   "no_cycles": {
    "title": {
@@ -1081,7 +1179,12 @@
     "en": "No reps recognised",
     "ro": "Nu s-au recunoscut repetări"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "В кадре нужно видеть повтор целиком: туда и обратно. Поставьте камеру сбоку и подальше, чтобы тело не выходило из кадра.",
+    "en": "The whole rep must be in the frame, there and back. Put the camera to the side and further away so the body stays in view.",
+    "ro": "Repetarea trebuie să fie întreagă în cadru, dus și întors. Pune camera din lateral și mai departe, ca tot corpul să rămână în cadru."
+   }
   },
   "hold": {
    "title": {
@@ -1089,7 +1192,12 @@
     "en": "Hold",
     "ro": "Menținere"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "Самый долгий интервал, когда корпус и колени почти неподвижны.",
+    "en": "Longest interval with the trunk and knees nearly still.",
+    "ro": "Cel mai lung interval cu trunchiul și genunchii aproape nemișcați."
+   }
   },
   "view_front_for_symmetry": {
    "title": {
@@ -1097,7 +1205,12 @@
     "en": "Symmetry not assessed",
     "ro": "Simetria nu se evaluează"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "Сбоку дальняя сторона тела перекрыта. Для симметрии снимайте спереди.",
+    "en": "From the side the far half of the body is occluded. Film from the front to assess symmetry.",
+    "ro": "Din lateral jumătatea îndepărtată a corpului este acoperită. Filmează din față pentru simetrie."
+   }
   },
   "guard_drop": {
    "title": {
@@ -1105,7 +1218,12 @@
     "en": "Rear hand drops while striking",
     "ro": "A doua mână coboară la lovitură"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Кисть уходит ниже подбородка, пока бьёт другая рука. Держите её у лица до конца удара.",
+    "en": "The hand goes below the chin while the other one punches. Keep it at the face until the punch is over.",
+    "ro": "Mâna coboară sub bărbie cât timp lovește cealaltă. Ține-o la față până la sfârșitul loviturii."
+   }
   },
   "guard_held": {
    "title": {
@@ -1113,7 +1231,12 @@
     "en": "Guard is kept",
     "ro": "Garda este menținută"
    },
-   "tone": "good"
+   "tone": "good",
+   "detail": {
+    "ru": "Вторая рука остаётся у лица, пока бьёт первая.",
+    "en": "The other hand stays at the face while the first one punches.",
+    "ro": "A doua mână rămâne la față cât timp lovește prima."
+   }
   },
   "guard_low": {
    "title": {
@@ -1121,7 +1244,12 @@
     "en": "Hands below the chin",
     "ro": "Mâinile sub bărbie"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "После каждого удара возвращайте кулак к лицу.",
+    "en": "Bring the fist back to the face after every punch.",
+    "ro": "Adu pumnul înapoi la față după fiecare lovitură."
+   }
   },
   "guard_kept": {
    "title": {
@@ -1129,7 +1257,12 @@
     "en": "Between punches the hands are at the face",
     "ro": "Între lovituri mâinile sunt la față"
    },
-   "tone": "good"
+   "tone": "good",
+   "detail": {
+    "ru": "Между ударами кулаки почти не опускаются ниже подбородка.",
+    "en": "Between punches the fists almost never drop below the chin.",
+    "ro": "Între lovituri pumnii aproape niciodată nu coboară sub bărbie."
+   }
   },
   "straight_standing_leg": {
    "title": {
@@ -1137,7 +1270,12 @@
     "en": "Straight standing leg when kicking",
     "ro": "Piciorul de sprijin întins la lovitura cu piciorul"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "При ударе ногой колено опорной ноги выпрямлено: баланс под риском.",
+    "en": "The standing knee is locked during the kick: balance is at risk.",
+    "ro": "La lovitura cu piciorul, genunchiul de sprijin este blocat: echilibrul este în pericol."
+   }
   },
   "incomplete_extension": {
    "title": {
@@ -1145,7 +1283,12 @@
     "en": "Straights are not thrown to the end",
     "ro": "Directele nu ajung până la capăt"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "В джебах и кроссах рука остаётся согнутой в момент удара.",
+    "en": "On jabs and crosses the arm is still bent at the punch.",
+    "ro": "La jab și cross brațul rămâne îndoit în momentul loviturii."
+   }
   },
   "strong_rotation": {
    "title": {
@@ -1153,7 +1296,12 @@
     "en": "The body drives the strike",
     "ro": "Trunchiul participă la lovitură"
    },
-   "tone": "good"
+   "tone": "good",
+   "detail": {
+    "ru": "Плечи разворачиваются вместе с ударом.",
+    "en": "The shoulders turn together with the punch.",
+    "ro": "Umerii se rotesc odată cu lovitura."
+   }
   },
   "fast_full_punches": {
    "title": {
@@ -1161,7 +1309,12 @@
     "en": "Fast, fully extended straights",
     "ro": "Directe rapide, complet extinse"
    },
-   "tone": "good"
+   "tone": "good",
+   "detail": {
+    "ru": "В джебах и кроссах рука выпрямляется полностью и быстро.",
+    "en": "On jabs and crosses the arm straightens fully and fast.",
+    "ro": "La jab și cross brațul se întinde complet și rapid."
+   }
   },
   "stance_too_wide": {
    "title": {
@@ -1169,7 +1322,12 @@
     "en": "Stance too wide",
     "ro": "Poziție prea largă"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Стопы стоят намного шире плеч, это замедляет передвижение.",
+    "en": "The feet are much wider than the shoulders, which slows you down.",
+    "ro": "Picioarele sunt mult mai late decât umerii, ceea ce încetinește deplasarea."
+   }
   },
   "stance_too_narrow": {
    "title": {
@@ -1177,7 +1335,12 @@
     "en": "Stance too narrow",
     "ro": "Poziție prea îngustă"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Стопы стоят заметно уже плеч, легче потерять равновесие.",
+    "en": "The feet are clearly narrower than the shoulders, so balance is easy to lose.",
+    "ro": "Picioarele sunt mai apropiate decât umerii, echilibrul se pierde ușor."
+   }
   },
   "head_static": {
    "title": {
@@ -1185,7 +1348,12 @@
     "en": "The head barely moves",
     "ro": "Capul aproape nu se mișcă"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "В режиме защиты уклоны головы почти не видны.",
+    "en": "In defence mode head slips are hardly visible.",
+    "ro": "În modul de apărare eschivele capului aproape nu se văd."
+   }
   },
   "head_moves": {
    "title": {
@@ -1193,7 +1361,12 @@
     "en": "The head leaves the line",
     "ro": "Capul iese de pe linie"
    },
-   "tone": "good"
+   "tone": "good",
+   "detail": {
+    "ru": "Голова и корпус уходят вниз, назад или в сторону и возвращаются, с шагом или на месте.",
+    "en": "The head and the trunk go down, back or aside and come back, with a step or on the spot.",
+    "ro": "Capul și trunchiul merg în jos, înapoi sau lateral și revin, cu pas sau pe loc."
+   }
   },
   "no_strikes": {
    "title": {
@@ -1201,7 +1374,12 @@
     "en": "No strikes found",
     "ro": "Nu s-au găsit lovituri"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "Нет быстрых движений руки или ноги вперёд с возвратом. Для быстрых ударов выберите 30 к/с.",
+    "en": "No fast arm or leg movement out and back. Choose 30 fps for fast strikes.",
+    "ro": "Nu există mișcări rapide ale brațului sau piciorului înainte și înapoi. Pentru lovituri rapide alege 30 cadre/s."
+   }
   },
   "speed_needs_30fps": {
    "title": {
@@ -1209,7 +1387,12 @@
     "en": "Strike speed not assessed",
     "ro": "Viteza loviturilor nu se evaluează"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "Для скорости разгибания нужна частота анализа 30 кадров/с.",
+    "en": "Extension speed needs a 30 frames/s analysis rate.",
+    "ro": "Viteza de extensie necesită o frecvență de analiză de 30 cadre/s."
+   }
   },
   "rg_no_body": {
    "title": {
@@ -1217,7 +1400,12 @@
     "en": "Support could not be determined",
     "ro": "Sprijinul nu a putut fi determinat"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Корпус виден слишком редко для поиска элементов.",
+    "en": "The trunk is visible too rarely to look for elements.",
+    "ro": "Trunchiul este vizibil prea rar pentru a căuta elemente."
+   }
   },
   "rg_split_small": {
    "title": {
@@ -1225,7 +1413,12 @@
     "en": "Split: slightly short",
     "ro": "Sfoară: abatere mică"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Ноги немного не дошли до шпагата. Проверьте момент по видео: угол зависит от камеры.",
+    "en": "The legs are slightly short of a split. Check the moment in the video: the angle depends on the camera.",
+    "ro": "Picioarele sunt puțin sub sfoară. Verifică momentul în video: unghiul depinde de cameră."
+   }
   },
   "rg_split_medium": {
    "title": {
@@ -1233,7 +1426,12 @@
     "en": "Split: moderately short",
     "ro": "Sfoară: abatere medie"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Ноги заметно не дошли до шпагата. Раскройте их раньше, до высшей точки прыжка.",
+    "en": "The legs are clearly short of a split. Open them earlier, before the top of the leap.",
+    "ro": "Picioarele sunt clar sub sfoară. Deschide-le mai devreme, înainte de punctul maxim."
+   }
   },
   "rg_split_large": {
    "title": {
@@ -1241,7 +1439,12 @@
     "en": "Split: well short",
     "ro": "Sfoară: abatere mare"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Ноги далеко от шпагата. Сначала добейтесь раскрытия у опоры, потом в прыжке.",
+    "en": "The legs are far from a split. Get the opening at a support first, then in the leap.",
+    "ro": "Picioarele sunt departe de sfoară. Obține deschiderea la sprijin, apoi în săritură."
+   }
   },
   "rg_balance_short": {
    "title": {
@@ -1249,7 +1452,12 @@
     "en": "Balance held under 1 s",
     "ro": "Echilibru sub 1 s"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Форма держится меньше секунды. Зафиксируйте её и только потом выходите.",
+    "en": "The shape is held for less than a second. Fix it before you leave it.",
+    "ro": "Forma ține mai puțin de o secundă. Fixeaz-o înainte de a ieși."
+   }
   },
   "rg_balance_held": {
    "title": {
@@ -1257,7 +1465,12 @@
     "en": "Balance fixed",
     "ro": "Echilibru fixat"
    },
-   "tone": "good"
+   "tone": "good",
+   "detail": {
+    "ru": "Форма зафиксирована не меньше 1 секунды.",
+    "en": "The shape was fixed for at least 1 second.",
+    "ro": "Forma a fost fixată cel puțin 1 secundă."
+   }
   },
   "rg_rotation": {
    "title": {
@@ -1265,7 +1478,12 @@
     "en": "Rotations",
     "ro": "Rotiri"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "Обороты посчитаны по смене профиля плеч и таза (шаг 180°).",
+    "en": "Turns counted from shoulder and pelvis profile passages (180° steps).",
+    "ro": "Rotirile sunt numărate după trecerile prin profil ale umerilor și bazinului (pași de 180°)."
+   }
   },
   "rg_static": {
    "title": {
@@ -1273,7 +1491,12 @@
     "en": "Static gymnast",
     "ro": "Gimnastă statică"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Без движения 4 с и дольше — сбавка −0,3 (общие требования к упражнению).",
+    "en": "No movement for 4 s or longer — −0.3 (general routine requirements).",
+    "ro": "Fără mișcare 4 s sau mai mult — −0,3 (cerințe generale ale exercițiului)."
+   }
   },
   "rg_missing_group": {
    "title": {
@@ -1281,7 +1504,12 @@
     "en": "A difficulty group is missing",
     "ro": "Lipsește o grupă de dificultăți"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "В полном упражнении нужна хотя бы одна трудность каждой группы тела (−0,3).",
+    "en": "A full routine needs at least one difficulty from each body group (−0.3).",
+    "ro": "Un exercițiu complet necesită cel puțin o dificultate din fiecare grupă de corp (−0,3)."
+   }
   },
   "rg_max_split": {
    "title": {
@@ -1289,7 +1517,12 @@
     "en": "Maximum leg opening",
     "ro": "Deschidere maximă"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "Ракурс влияет на значение; угол не подтверждает шпагат без проверки плоскости движения.",
+    "en": "The camera view affects the value; the angle does not confirm a split without checking the movement plane.",
+    "ro": "Unghiul de filmare influențează valoarea; unghiul nu confirmă sfoara fără verificarea planului mișcării."
+   }
   },
   "elbow_open": {
    "title": {
@@ -1297,7 +1530,12 @@
     "en": "The elbow leaves the belly open",
     "ro": "Cotul lasă abdomenul descoperit"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Пока бьёт одна рука, локоть другой должен быть у живота и закрывать его от апперкотов. Он не должен торчать в сторону или уходить назад к боку.",
+    "en": "While one arm punches, the elbow of the other must stay at the belly and cover it from uppercuts. It must not stick out or drift back to the side.",
+    "ro": "Cât timp lovește un braț, cotul celuilalt trebuie să rămână la abdomen și să-l apere de upercuturi. Nu trebuie să iasă în lateral sau să alunece înapoi."
+   }
   },
   "elbow_closed": {
    "title": {
@@ -1305,7 +1543,12 @@
     "en": "The elbow covers the belly",
     "ro": "Cotul acoperă abdomenul"
    },
-   "tone": "good"
+   "tone": "good",
+   "detail": {
+    "ru": "Пока бьёт одна рука, локоть другой остаётся у живота.",
+    "en": "While one arm punches, the elbow of the other stays at the belly.",
+    "ro": "Cât timp lovește un braț, cotul celuilalt rămâne la abdomen."
+   }
   },
   "guard_unseen": {
    "title": {
@@ -1313,7 +1556,12 @@
     "en": "The guard at the punch is not seen",
     "ro": "Garda la lovitură nu se vede"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "На большинстве ударов вторую руку закрывает корпус, поэтому вывода о ней нет. Снимайте спереди под углом.",
+    "en": "At most punches the body hides the other hand, so there is no conclusion about it. Film from the front at an angle.",
+    "ro": "La majoritatea loviturilor corpul ascunde cealaltă mână, deci nu există o concluzie. Filmează din față, puțin din lateral."
+   }
   },
   "few_clear": {
    "title": {
@@ -1321,7 +1569,12 @@
     "en": "Few clearly seen strikes",
     "ro": "Puține lovituri clar vizibile"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "Этого не хватает для вывода о технике. Снимите одного человека крупнее, чтобы руки не выходили из кадра.",
+    "en": "Not enough to judge the technique. Film one person closer, with the hands inside the frame.",
+    "ro": "Nu ajunge pentru o concluzie despre tehnică. Filmează o singură persoană mai de aproape, cu mâinile în cadru."
+   }
   },
   "strikes": {
    "title": {
@@ -1329,7 +1582,12 @@
     "en": "Based on clearly seen strikes",
     "ro": "Concluzii după loviturile clar vizibile"
    },
-   "tone": "info"
+   "tone": "info",
+   "detail": {
+    "ru": "Удары, где рука закрыта или плохо видна, в разбор не вошли. Поэтому количество ударов в отчёте не указано.",
+    "en": "Strikes where the arm is hidden or poorly seen were left out. That is why the report gives no number of strikes.",
+    "ro": "Loviturile în care brațul este acoperit sau se vede slab nu au fost analizate. De aceea raportul nu indică numărul de lovituri."
+   }
   },
   "shallow_squat": {
    "title": {
@@ -1337,7 +1595,12 @@
     "en": "The squat is shallow",
     "ro": "Genuflexiunea este puțin adâncă"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Внизу бедро не доходит до параллели с полом. Опускайтесь ниже, пока спина ровная и пятки на полу. Если не получается, уменьшите вес.",
+    "en": "At the bottom the thigh does not reach parallel. Go lower while the back stays flat and the heels stay down. If you cannot, take less weight.",
+    "ro": "Jos, coapsa nu ajunge paralelă cu podeaua. Coboară mai mult cât timp spatele e drept și călcâiele rămân pe podea. Dacă nu reușești, ia o greutate mai mică."
+   }
   },
   "squat_depth": {
    "title": {
@@ -1345,7 +1608,12 @@
     "en": "Squat to parallel",
     "ro": "Genuflexiune până la paralel"
    },
-   "tone": "good"
+   "tone": "good",
+   "detail": {
+    "ru": "Внизу бедро параллельно полу или ниже.",
+    "en": "At the bottom the thigh is parallel to the floor or lower.",
+    "ro": "Jos, coapsa este paralelă cu podeaua sau mai jos."
+   }
   },
   "not_full_squat": {
    "title": {
@@ -1353,7 +1621,12 @@
     "en": "Not a full-depth squat",
     "ro": "Genuflexiunea nu este completă"
    },
-   "tone": "attention"
+   "tone": "attention",
+   "detail": {
+    "ru": "Внизу таз остаётся на уровне колен или выше. Опускайтесь ниже, только пока пятки на полу и поясница не округляется.",
+    "en": "At the bottom the hips stay level with the knees or higher. Go lower only while the heels stay down and the lower back does not round.",
+    "ro": "Jos, bazinul rămâne la nivelul genunchilor sau mai sus. Coboară mai mult doar cât călcâiele rămân pe podea și zona lombară nu se rotunjește."
+   }
   },
   "full_squat": {
    "title": {
@@ -1361,7 +1634,33 @@
     "en": "Full depth",
     "ro": "Adâncime completă"
    },
-   "tone": "good"
+   "tone": "good",
+   "detail": {
+    "ru": "Внизу таз заметно ниже колен.",
+    "en": "At the bottom the hips are clearly below the knees.",
+    "ro": "Jos, bazinul este clar sub genunchi."
+   }
+  },
+  "set_fades": {
+   "title": {
+    "ru": "К концу подхода движение короче",
+    "en": "The movement gets shorter by the end",
+    "ro": "Mișcarea se scurtează spre final"
+   },
+   "tone": "attention",
+   "detail": {
+    "ru": "К концу подхода движение становится короче. Закончите раньше или возьмите меньший вес.",
+    "en": "The movement gets shorter by the end of the set. Finish earlier or take less weight.",
+    "ro": "Mișcarea se scurtează spre final. Încheie mai devreme sau ia o greutate mai mică."
+   }
+  },
+  "set_slows": {
+   "title": {
+    "ru": "К концу подхода темп падает",
+    "en": "The pace drops by the end of the set",
+    "ro": "Ritmul scade spre finalul seriei"
+   },
+   "tone": "info"
   }
  }
 }

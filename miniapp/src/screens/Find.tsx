@@ -55,13 +55,13 @@ export function Find({ onFound }: { onFound: (f: Found) => void }) {
 }
 
 /** Under a boxing analysis: what to do about each fault, with a short workout. */
-export function Drills({ summary, onDrill }: { summary: Summary; onDrill: (w: Workout, title: string, note: string) => void }) {
+export function Drills({ summary, onDrill }: { summary: Summary; onDrill: (w: Workout, title: string, note: string, e: string) => void }) {
   const t = useT(), list = summary.s === "b" ? drillsFor(summary.f) : [];
   if (!list.length) return null;
   return (
     <section className="group"><h3>{t("drill.title")}</h3>
       {list.map(id => { const name = t(("drill." + id) as StringKey), tip = t(("drill." + id + ".tip") as StringKey); return (
-        <div key={id} className="card"><b>{name}</b><p>{tip}</p><button className="button button--soft" onClick={() => onDrill(drill(id), name, tip)}>{t("drill.start")}</button></div>
+        <div key={id} className="card"><b>{name}</b><p>{tip}</p><button className="button button--soft" onClick={() => onDrill(drill(id), name, tip, "drill_" + id)}>{t("drill.start")}</button></div>
       ); })}
     </section>
   );

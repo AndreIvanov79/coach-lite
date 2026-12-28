@@ -1,26 +1,24 @@
-import { useLanguage, useT } from "../i18n/index.ts";
+import { useT } from "../i18n/index.ts";
 import type { Sport } from "../../../shared/handoff.ts";
-import { haptic, openAnalyzer } from "../lib/telegram.ts";
+import { haptic } from "../lib/telegram.ts";
 
 const SPORTS: { id: Sport; icon: string }[] = [{ id: "fitness", icon: "🏋️" }, { id: "boxing", icon: "🥊" }, { id: "rg", icon: "🤸" }];
 
-/** Opens the analyzer in the phone's browser for Self-training (no athlete); the summary comes back via startapp. */
-export function SportPick() {
-  const t = useT(), lang = useLanguage();
-  const open = (sport: Sport) => { haptic(); openAnalyzer(sport, lang); };
+/** Only in the general app: a sport's own app knows the answer. */
+export function SportPick({ onPick }: { onPick: (sport: Sport) => void }) {
+  const t = useT();
   return (
     <div className="screen">
       <h1>{t("home.pickSport")}</h1>
       <div className="list">
         {SPORTS.map(s => (
-          <button key={s.id} className="row" onClick={() => open(s.id)}>
+          <button key={s.id} className="row" onClick={() => { haptic(); onPick(s.id); }}>
             <span className="row__icon" aria-hidden="true">{s.icon}</span>
             <span className="row__title">{t(("sport." + s.id) as "sport.fitness")}</span>
             <span className="row__chevron" aria-hidden="true">›</span>
           </button>
         ))}
       </div>
-      <p className="hint">{t("home.analyzerNote")}</p>
     </div>
   );
 }

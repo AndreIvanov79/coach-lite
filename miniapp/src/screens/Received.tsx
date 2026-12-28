@@ -9,7 +9,7 @@ export type SaveResult = "saved" | "exists" | "full";
 
 /** A summary that came back from the analyzer: preview first, saved only after the tap (SPEC 6.4). */
 export function Received({ summary, saved, onSave, onOpen, onDrill, onDone }: {
-  onDrill: (w: Workout, title: string, note: string) => void;
+  onDrill: (w: Workout, title: string, note: string, e: string) => void;
   summary: Summary | null; saved: boolean; onSave: (s: Summary) => Promise<SaveResult>; onOpen: (id: string) => void; onDone: () => void;
 }) {
   const t = useT();

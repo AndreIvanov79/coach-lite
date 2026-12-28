@@ -9,10 +9,11 @@ type Names = Record<Language, string>;
 type KeyFigure = { better: "up" | "down" | null; step: number };
 type Dictionary = {
   key: Record<string, Record<string, KeyFigure>>;
+  /** Recognised movement → the item of the analyzer's list. */ groups: Record<string, string>;
   exercises: Record<string, Names>;
   scalars: Record<string, { unit: string; digits: number; name: Names }>;
   units: Record<string, Names>;
-  findings: Record<string, { title: Names; tone: string }>;
+  findings: Record<string, { title: Names; tone: string; detail?: Names }>;
 };
 const dict = data as unknown as Dictionary;
 export type Tone = "attention" | "good" | "info";
@@ -20,7 +21,9 @@ export type Tone = "attention" | "good" | "info";
 /** The exercise as the analyzer named it: the one picked, else the one recognised; null for an unrecognised "auto". */
 export function exerciseName(s: Pick<Summary, "s" | "e">, lang: Language): string | null {
   if (s.e === "auto") return null;
-  return (dict.exercises[SPORT_NAME[s.s] + "." + s.e] ?? dict.exercises[s.e])?.[lang] ?? null;
+  // A movement has a name of its own ("lunges"), the list item of the same id may be a group ("lunges and split squats").
+  const own = dict.exercises[s.e], item = dict.exercises[SPORT_NAME[s.s] + "." + s.e];
+  return (s.s === "f" && !s.e.startsWith("squat") ? own ?? item : item ?? own)?.[lang] ?? null;
 }
 
 export const figureName = (id: string, lang: Language) => dict.scalars[id]?.name[lang] ?? id;
@@ -45,4 +48,18 @@ export function formatFigure(id: string, value: number, lang: Language): string 
 }
 
 export const findingTitle = (code: string, lang: Language) => dict.findings[code]?.title[lang] ?? code.replace(/_/g, " ");
+/** What to do about it; null when the title says everything. */
+export const findingAdvice = (code: string, lang: Language) => dict.findings[code]?.detail?.[lang] ?? null;
+/** The first mistake of an analysis, the focus of the next set. */
+export const mainFault = (s: Pick<Summary, "f">): string | null => s.f.find(c => findingTone(c) === "attention") ?? null;
+/** What the analyzer is asked to look for. */
+export const analyzerExercise = (sport: Summary["s"], e: string) => sport === "f" ? dict.groups[e] ?? "auto" : dict.exercises[SPORT_NAME[sport] + "." + e] ? e : "auto";
+/** Exercises of the diary: single movements under the analyzer's group names; in gymnastics the analyzer's own list. */
+export function exerciseGroups(sport: "f" | "r"): { group: string | null; ids: string[] }[] {
+  if (sport === "r") return [{ group: null, ids: Object.keys(dict.exercises).filter(k => k.startsWith("rg.") && k !== "rg.auto").map(k => k.slice(3)) }];
+  const out = new Map<string, string[]>();
+  for (const [id, g] of Object.entries(dict.groups)) { const at = g === "squat_full" ? "squat" : g; out.set(at, [...out.get(at) ?? [], id]); }
+  const order = Object.keys(dict.exercises).filter(k => k.startsWith("fitness.")).map(k => k.slice(8));
+  return [...out].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])).map(([group, ids]) => ({ group, ids }));
+}
 export const findingTone = (code: string): Tone => { const t = dict.findings[code]?.tone; return t === "attention" || t === "good" ? t : "info"; };

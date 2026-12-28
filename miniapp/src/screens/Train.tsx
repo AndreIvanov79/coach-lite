@@ -3,10 +3,16 @@ import { useLanguage, useT, type StringKey, type Translate } from "../i18n/index
 import type { Store } from "../lib/cloud.ts";
 import { Player, word, type Style } from "../lib/player.ts";
 import { APP, BOXING, SPORT } from "../lib/app.ts";
-import { backButton, confirmDialog, guardClosing, haptic, openAnalyzer, shareToChat, workoutLink } from "../lib/telegram.ts";
+import { backButton, confirmDialog, guardClosing, haptic, shareToChat, workoutLink } from "../lib/telegram.ts";
 import { removeWorkout, saveWorkout, week, type Saved, type Session } from "../lib/trainlog.ts";
 import { INTERVAL, INTERVALS, LIMIT, PUSH, TIRE, TIRES, TIRE_DEFAULT, TIRE_KEYS, TIRE_MAX, tireAt, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, interval, levelOf, program, totalSeconds, type Move, type ProgramId, type Tire, type Workout } from "../lib/workout.ts";
 import { dictate, recognition } from "../lib/dictate.ts";
+import { canEmbed } from "../lib/embed.ts";
+import { FILM_MAX, Filmer, canFilm, type Film } from "../lib/film.ts";
+import type { Summary } from "../../../shared/summary.ts";
+import { SummaryView } from "../components/SummaryView.tsx";
+import { VideoButtons } from "../components/VideoButtons.tsx";
+import { Drills } from "./Find.tsx";
 
 const moveName = (m: Move, t: Translate, southpaw: boolean) => t(("move." + word(m, "names", southpaw)) as StringKey);
 const comboText = (combo: string, t: Translate, style: Style, southpaw: boolean) =>
@@ -20,10 +26,10 @@ function readPref(): Pref { try { const o = JSON.parse(localStorage.getItem(PREF
 function writePref(p: Pref) { try { localStorage.setItem(PREF, JSON.stringify(p)); } catch { /* private mode */ } }
 
 /** Programs, the person's own workouts and a new one. */
-export function Train({ saved, sessions, onFind, onPick }: { onFind: () => void; saved: Saved[]; sessions: Session[]; onPick: (w: Workout, title: string | null) => void }) {
+export function Train({ saved, sessions, onFind, onPick }: { onFind: () => void; saved: Saved[]; sessions: Session[]; onPick: (w: Workout, title: string | null, e: string) => void }) {
   const t = useT(), now = week(sessions);
-  const row = (key: string, title: string, w: Workout, level: string | null = null) => (
-    <button key={key} className="row" onClick={() => onPick(w, title)}>
+  const row = (key: string, title: string, w: Workout, level: string | null = null, e = "own") => (
+    <button key={key} className="row" onClick={() => onPick(w, title, e)}>
       <span className="item__body"><span className="row__title">{title}</span><span className="hint item__meta">{level ? t(("level." + level) as StringKey) + " · " : ""}{plan(w, t)}</span></span>
       <span className="row__chevron" aria-hidden="true">›</span>
     </button>
@@ -38,11 +44,11 @@ export function Train({ saved, sessions, onFind, onPick }: { onFind: () => void;
       </button>}
       {saved.length > 0 && <section className="group"><h3>{t("train.mine")}</h3><div className="list">{saved.map(s => row("s" + s.name, s.name, s.w))}</div></section>}
       <section className="group"><h3>{t("train.programs")}</h3>
-        <div className="list">{BOXING ? (Object.keys(PROGRAMS) as ProgramId[]).map(id => row(id, t(("program." + id) as StringKey), program(id), levelOf(id)))
-          : Object.entries(INTERVALS[APP as "gym" | "rg"]).map(([id, v]) => row(id, t(("interval." + id) as StringKey), interval(v)))}</div>
+        <div className="list">{BOXING ? (Object.keys(PROGRAMS) as ProgramId[]).map(id => row(id, t(("program." + id) as StringKey), program(id), levelOf(id), id))
+          : Object.entries(INTERVALS[APP as "gym" | "rg"]).map(([id, v]) => row(id, t(("interval." + id) as StringKey), interval(v), null, "int_" + id))}</div>
       </section>
       <div className="spacer" />
-      <button className="button button--wide sticky" onClick={() => onPick(BOXING ? program("timer") : interval([8, 40, 20]), null)}>{t("train.new")}</button>
+      <button className="button button--wide sticky" onClick={() => onPick(BOXING ? program("timer") : interval([8, 40, 20]), null, "own")}>{t("train.new")}</button>
     </div>
   );
 }
@@ -94,9 +100,12 @@ function Dictation({ southpaw, onApply }: { southpaw: boolean; onApply: (d: Retu
 }
 
 /** One workout: change anything, start it, save it, send it to a student or a friend. */
-export function WorkoutSetup({ store, initial, title, note, fromLink, saved, coach, onSaved, onStart, onHome }: {
+type FilmPref = "off" | "first" | "last";
+const FILM = "cdl_film";
+const readFilm = (): FilmPref => { try { const v = localStorage.getItem(FILM); return v === "first" || v === "last" ? v : "off"; } catch { return "off"; } };
+export function WorkoutSetup({ store, initial, title, note, last, fromLink, saved, coach, onSaved, onStart, onHome }: { /** The same workout last time, as text. */ last?: string | null;
   store: Store; initial: Workout | null; title: string | null; note?: string; fromLink: boolean; saved: Saved[]; coach: boolean;
-  onSaved: (s: Saved[]) => void; onStart: (w: Workout, style: Style, southpaw: boolean) => void; onHome: () => void;
+  onSaved: (s: Saved[]) => void; onStart: (w: Workout, style: Style, southpaw: boolean, film: number | null) => void; onHome: () => void;
 }) {
   const t = useT();
   const [w, setW] = useState<Workout>(initial ?? program("timer"));
@@ -104,6 +113,7 @@ export function WorkoutSetup({ store, initial, title, note, fromLink, saved, coa
   const [pref, setPref] = useState<Pref>(readPref);
   const [name, setName] = useState(title && saved.some(s => s.name === title) ? title : "");
   const [stored, setStored] = useState(false);
+  const [film, setFilm] = useState<FilmPref>(readFilm), filming = !coach && canEmbed() && canFilm();
   const change = (part: Partial<Workout>) => { setW(old => ({ ...old, ...part })); setStored(false); };
   const choose = (p: Pref) => { setPref(p); writePref(p); };
   if (!initial) return (
@@ -122,6 +132,10 @@ export function WorkoutSetup({ store, initial, title, note, fromLink, saved, coa
       <h1>{fromLink ? t("train.fromLink") : title ?? t("train.new")}</h1>
       <p className="hint">{plan(w, t)}</p>
       {note && <div className="card"><p>{note}</p></div>}
+      {last && <div className="card"><span className="hint">{t("train.last")}</span><p>{last}</p></div>}
+      {filming && <section className="group"><h3>{t("film.title")}</h3>
+        <div className="segmented" role="radiogroup" aria-label={t("film.title")}>{(["off", "first", "last"] as const).map(f => <button key={f} role="radio" aria-checked={film === f} className={film === f ? "on" : ""} onClick={() => { setFilm(f); try { localStorage.setItem(FILM, f); } catch { /* private mode */ } }}>{t(("film." + f) as StringKey)}</button>)}</div>
+        <p className="hint">{t(film === "off" ? "film.hintOff" : "film.hint")}</p></section>}
       {BOXING && <Dictation southpaw={pref.southpaw} onApply={d => {
         const { combos, unknown: _, ...settings } = d;
         change({ ...settings, combos: [...new Set([...w.combos, ...combos])].slice(0, LIMIT.combos) });
@@ -206,7 +220,7 @@ export function WorkoutSetup({ store, initial, title, note, fromLink, saved, coa
         {own && <button className="button--ghost-danger" onClick={() => void confirmDialog(t("train.deleteConfirm", { name: name.trim() })).then(ok => { if (ok) return removeWorkout(store, name.trim()).then(s => { onSaved(s); setName(""); setStored(false); }); })}>{t("train.delete")}</button>}
       </section>
       <div className="spacer" />
-      <button className="button button--wide sticky" onClick={() => onStart(ready(), pref.style, pref.southpaw)}>{t("train.start")}</button>
+      <button className="button button--wide sticky" onClick={() => { const x = ready(); onStart(x, pref.style, pref.southpaw, !filming || film === "off" ? null : film === "first" ? 1 : x.rounds); }}>{t("train.start")}</button>
     </div>
   );
 }
@@ -228,30 +242,36 @@ function useScreenOn(): boolean {
   return on;
 }
 
-export function Run({ workout, style, southpaw, onFinish }: { workout: Workout; style: Style; southpaw: boolean; onFinish: (at: number) => void }) {
+export function Run({ workout, style, southpaw, film, onFinish }: { workout: Workout; style: Style; southpaw: boolean; /** The round to film. */ film: number | null; onFinish: (at: number, film: Film | null) => void }) {
   const t = useT(), lang = useLanguage(), screenOn = useScreenOn();
+  const filmer = useRef<Filmer | null>(null), view = useRef<HTMLVideoElement>(null), [facing, setFacing] = useState<"user" | "environment">("user"), [cam, setCam] = useState<"off" | "on" | "fail">("off");
   const player = useRef<Player | null>(null), finished = useRef(false), done = useRef(onFinish), asked = useRef<() => void>(() => {});
   done.current = onFinish;
   const [, tick] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     const p = new Player(workout, lang, style, southpaw); player.current = p; finished.current = false;
+    const work = p.phases.find(x => x.kind === "work" && x.round === film), until = work ? Math.min(work.end, work.start + FILM_MAX) : 0;
+    const f = work ? filmer.current = new Filmer() : null;
     let last = "";
     const timer = setInterval(() => {
+      if (f && work) { if (!f.film && p.time >= until) void f.stop(); else if (p.time >= work.start && p.time < until) f.start(); }
       const now = p.phase(), key = now ? now.kind + now.round : "end";
       if (key !== last) { if (last) haptic("success"); last = key; }
-      if (p.time >= p.end + 3 && !finished.current) { finished.current = true; done.current(p.end); }
+      if (p.time >= p.end + 3 && !finished.current) { finished.current = true; end(p.end); }
       tick(n => n + 1);
     }, 100);
     guardClosing(true);
-    return () => { clearInterval(timer); p.close(); player.current = null; guardClosing(false); };
+    return () => { clearInterval(timer); f?.close(); filmer.current = null; p.close(); player.current = null; guardClosing(false); };
   }, []); // one workout per mount
-  const pause = (value: boolean) => { const p = player.current; if (!p) return; setPaused(value); void (value ? p.pause() : p.resume()); };
+  const end = (at: number) => { const f = filmer.current; if (!f) { done.current(at, null); return; } void f.stop().then(x => done.current(at, x)); };
+  useEffect(() => { const f = filmer.current; if (!f) return; let over = false; f.open(facing).then(s => { if (over) { s.getTracks().forEach(x => x.stop()); return; } setCam("on"); if (view.current) { view.current.srcObject = s; void view.current.play().catch(() => {}); } }).catch(() => { if (!over) setCam("fail"); }); return () => { over = true; }; }, [facing]);
+  const pause = (value: boolean) => { const p = player.current; if (!p) return; setPaused(value); filmer.current?.hold(value); void (value ? p.pause() : p.resume()); };
   asked.current = () => {
     const p = player.current; if (!p || finished.current) return;
-    if (p.time >= p.end) { finished.current = true; done.current(p.end); return; }
+    if (p.time >= p.end) { finished.current = true; end(p.end); return; }
     pause(true);
-    void confirmDialog(t("run.stopConfirm")).then(ok => { if (ok && !finished.current) { finished.current = true; done.current(p.time); } });
+    void confirmDialog(t("run.stopConfirm")).then(ok => { if (ok && !finished.current) { finished.current = true; end(p.time); } });
   };
   useEffect(() => backButton(() => asked.current()), []);
 
@@ -265,6 +285,10 @@ export function Run({ workout, style, southpaw, onFinish }: { workout: Workout; 
       <p className="run__phase">{t(held ? "run.paused" : ("run." + (phase?.kind === "rest" ? "rest" : phase?.kind === "tire" ? "tire" : phase?.kind === "work" ? (workout.push && workout.work >= 2 * PUSH && phase.end - time <= PUSH ? "push" : "work") : phase ? "prepare" : "over")) as StringKey)}</p>
       <p className="run__clock" role="timer">{clock(phase ? phase.end - time : 0)}</p>
       <p className="run__combo">{phase?.kind === "tire" ? t(("tire." + tireAt(workout, time - phase.start)) as StringKey) : call ? comboText(call.combo, t, style, southpaw) : " "}</p>
+      {film !== null && cam !== "fail" && !filmer.current?.film && <div className={"camera" + (phase?.kind === "prepare" ? " camera--big" : "")}><video ref={view} muted playsInline className={facing === "user" ? "mirror" : ""} />{filmer.current?.recording ? <span className="camera__rec">{t("film.rec")}</span> : phase?.kind === "prepare" ? <button className="camera__flip" onClick={() => setFacing(x => x === "user" ? "environment" : "user")}>{t("film.flip")}</button> : null}</div>}
+      {film !== null && cam === "on" && phase?.kind === "prepare" && <p className="hint">{t("film.stand")}</p>}
+      {cam === "fail" && <p className="hint">{t("film.fail")}</p>}
+      {filmer.current?.film && <p className="hint">{t("film.ready")}</p>}
       {p?.silent && <p className="hint">{t("run.noVoice")}</p>}
       {!screenOn && <p className="hint">{t("run.screen")}</p>}
       <div className="run__actions">
@@ -275,20 +299,22 @@ export function Run({ workout, style, southpaw, onFinish }: { workout: Workout; 
   );
 }
 
-export function Done({ workout, rounds, seconds, onHome }: { workout: Workout; rounds: number; seconds: number; onHome: () => void }) {
-  const t = useT(), lang = useLanguage();
+export function Done({ workout, rounds, seconds, film, summary, before, videoOpen, onFilm, onFile, onVideo, onDrill, onHome }: { workout: Workout; rounds: number; seconds: number; film: Film | null; summary: Summary | null; before: Summary | null; videoOpen: boolean;
+  onFilm: () => void; onFile: (f: File) => void; onVideo: () => void; onDrill: (w: Workout, title: string, note: string, e: string) => void; onHome: () => void }) {
+  const t = useT();
   const all = rounds >= workout.rounds;
   return (
     <div className="screen">
       <h1>{t(all ? "done.all" : "done.part")}</h1>
       <div className="card"><p className="summary__count">{t("done.rounds", { n: rounds, of: workout.rounds })}</p><p className="hint">{t("done.time", { t: clock(seconds) })}</p></div>
+      {summary ? <><SummaryView summary={summary} before={before} />{videoOpen && <button className="button button--soft" onClick={onVideo}>{t("set.video")}</button>}<Drills summary={summary} onDrill={onDrill} /></>
+        : <section className="group">
+          {film ? <><button className="button" onClick={onFilm}>{t("done.film")}</button><p className="hint">{t("done.filmHint")}</p></>
+            : <><VideoButtons sport={SPORT ?? "boxing"} film={false} onCamera={() => {}} onFile={onFile} /><p className="hint">{t("done.analyzeHint")}</p></>}
+        </section>}
       <section className="group">
         <button className="button button--soft" onClick={() => shareToChat(t("done.text", { n: rounds, of: workout.rounds, t: clock(seconds) }), workoutLink(encodeWorkout(workout)))}>{t("done.share")}</button>
         <p className="hint">{t("done.shareHint")}</p>
-      </section>
-      <section className="group">
-        <button className="button button--soft" onClick={() => openAnalyzer(SPORT ?? "boxing", lang)}>{t("done.analyze")}</button>
-        <p className="hint">{t("done.analyzeHint")}</p>
       </section>
       <div className="spacer" />
       <button className="button button--wide sticky" onClick={onHome}>{t("received.done")}</button>

@@ -158,3 +158,22 @@ textarea.input { width: 100%; flex: none; resize: vertical; }
 /* A sport's own app: its colour in the name, the rest stays Telegram's theme. */
 [data-app] .header__title::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: var(--sport); }
 [data-app="boxing"] { --sport: #e5533d; } [data-app="gym"] { --sport: #7fbf2e; } [data-app="rg"] { --sport: #9a7cf0; }
+.analyzer { position: fixed; inset: 0; z-index: 20; background: #0e1214; padding: calc(var(--tg-content-safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px)) 0 0; display: flex; }
+.analyzer[hidden] { display: none; }
+.analyzer iframe { flex: 1; width: 100%; border: 0; }
+.analyzer__wait { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; text-align: center; padding: 24px; pointer-events: none; color: #e9eeeb; }
+.analyzer__wait .button { pointer-events: auto; }
+.video-buttons { display: flex; gap: 10px; } .video-buttons .button { flex: 1; padding: 14px 10px; }
+.title-row { display: flex; align-items: flex-start; gap: 10px; } .title-row h1 { flex: 1; } .title-row .chip { margin-top: 5px; }
+.next { border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+.done-card { background: color-mix(in srgb, #4fbf6a 16%, var(--card)); }
+.finding__do { display: block; color: var(--hint); font-size: 14px; margin-top: 2px; }
+.link--center { align-self: center; padding: 8px; }
+.stepper__input { width: 72px; min-width: 0; border: 0; border-radius: 10px; background: var(--bg); color: inherit; font: inherit; font-weight: 650; text-align: center; padding: 10px 4px; }
+.row:disabled { cursor: default; opacity: 1; color: inherit; } .row:disabled:active { background: transparent; }
+.rest { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #a3281f; color: #fff; }
+.rest--over { background: #1f6b3f; } .rest__text { flex: 1; font-weight: 600; } .rest__clock { font-size: 22px; font-variant-numeric: tabular-nums; }
+.rest .chip { background: rgba(255, 255, 255, .2); border-color: transparent; color: #fff; }
+.camera { position: relative; width: 104px; border-radius: 12px; overflow: hidden; background: #000; } .camera--big { width: min(70vw, 300px); }
+.camera video { display: block; width: 100%; max-height: 42vh; object-fit: cover; } .camera .mirror { transform: scaleX(-1); }
+.camera__rec, .camera__flip { position: absolute; left: 6px; bottom: 6px; padding: 5px 9px; border-radius: 8px; border: 0; font-size: 12px; background: rgba(0, 0, 0, .6); color: #fff; } .camera__rec { background: #c0392b; }

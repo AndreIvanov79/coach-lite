@@ -20,11 +20,14 @@ await new Promise(r => server.listen(0, "127.0.0.1", r));
 const base = "http://127.0.0.1:" + server.address().port + "/";
 const browser = await chromium.launch({ executablePath: arg("chrome", undefined), args: ["--autoplay-policy=no-user-gesture-required"] });
 const errors = [];
+// The analyzer itself is checked with this app in qa-loop.mjs; here its frame stays empty.
+const EMPTY = r => r.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html>" });
 
 async function phone({ telegram = true } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   // The real script would overwrite the stand-in; answer it with nothing.
   await ctx.route("https://telegram.org/**", r => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+  await ctx.route("**/Sport-coach-browser/**", EMPTY);
   if (telegram) await ctx.addInitScript(mock);
   const page = await ctx.newPage();
   page.on("pageerror", e => errors.push(String(e)));
@@ -71,25 +74,25 @@ await page.waitForSelector("text=Как будете работать?");
 assert.ok(!(await backVisible(page)));
 await shot(page, "2-mode");
 await page.click(".mode-card >> text=Self-training");
-await page.waitForSelector("h1:text('Мой прогресс')");
+await page.waitForSelector("h1:text('Дневник')");
 await page.waitForTimeout(200);
 let profile = JSON.parse((await cloud(page)).profile);
 assert.equal(profile.mode, "self"); assert.equal(profile.accepted.version, 0); assert.equal(profile.lang, "ru", "the chosen language is kept");
 await shot(page, "3-home-self");
 
 // New analysis → the analyzer in Chrome with the Self-training context.
-await page.click("button:has-text('Новый разбор')");
+await page.click("button:has-text('Разобрать видео')");
 await page.waitForSelector("text=Что разбираем?");
 assert.ok(await backVisible(page), "BackButton on inner screens");
 await shot(page, "4-sport");
 await page.click("button.row:has-text('Бокс')");
-const link = (await opened(page)).at(-1);
-assert.equal(link.url, "https://andreivanov79.github.io/Sport-coach-browser/boxing/#coach=1&ret=coach_desk_lite_bot&l=ru");
-assert.deepEqual(link.options, { try_browser: "chrome" });
+await page.waitForSelector("text=никуда не отправляется"); await page.click("button:has-text('Снять')");
+assert.equal(await page.getAttribute(".analyzer iframe", "src"), "/Sport-coach-browser/boxing/#embed=1&act=camera&e=auto&l=ru", "the analyzer opens inside the app");
+await page.evaluate(() => window.__tg.back()); await page.waitForSelector(".analyzer", { state: "detached" });
 await page.evaluate(() => window.__tg.back());
-await page.waitForSelector("h1:text('Мой прогресс')");
+await page.waitForSelector("h1:text('Дневник')");
 assert.ok(!(await backVisible(page)));
-console.log("first launch: consent → mode → home → analyzer link " + link.url);
+console.log("first launch: consent → mode → home → the analyzer inside the app");
 
 // Settings: language and mode, kept in the cloud across a restart.
 await page.click("button[aria-label='Настройки']");
@@ -168,7 +171,7 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   await p.evaluate(() => scrollTo(0, 0));
   await shot(p, "8-detail-chart");
   await p.evaluate(() => window.__tg.back());
-  await p.waitForSelector("text=Разборов: 2");
+  assert.equal(await p.locator("button.item").count(), 2);
   await shot(p, "9-progress");
   // The same link again: already saved. An athlete's summary: not saved until athletes exist.
   await p.goto(base + "?mock&lang=ru&user=3&startapp=" + first);
@@ -180,7 +183,7 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   await p.evaluate(() => window.__tg.back());
   await p.click("button.item >> nth=0");
   await p.click("button:has-text('Удалить разбор')");
-  await p.waitForSelector("text=Разборов: 1");
+  await p.waitForSelector("h1:text('Дневник')"); await p.waitForFunction(() => document.querySelectorAll("button.item").length === 1);
   const keys = await cloud(p);
   assert.deepEqual(Object.keys(keys).filter(k => k.startsWith("self_")), ["self_1"]);
   assert.equal(JSON.parse(keys.self_1).items.length, 1);
@@ -195,14 +198,12 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   await desk.goto(base + "?mock&lang=en&platform=tdesktop&user=7&theme=light");
   await desk.click("button:has-text('I accept')");
   await desk.click(".mode-card >> text=Self-training");
-  await desk.click("button:has-text('New analysis')");
+  await desk.click("button:has-text('Analyse a video')");
   await desk.click("button.row:has-text('Rhythmic gymnastics')");
-  const l = (await opened(desk)).at(-1);
-  assert.equal(l.url, "https://andreivanov79.github.io/Sport-coach-browser/rg/#coach=1&ret=coach_desk_lite_bot&l=en");
-  assert.equal(l.options, null);
+  await desk.waitForSelector("h1:text('What are we doing?')"); await desk.click("button.row:has-text('Balances')"); await desk.waitForSelector("button:has-text('Film')");
   await shot(desk, "10-light-en");
   await desk.context().close();
-  console.log("Telegram Desktop: default browser; light theme");
+  console.log("Telegram Desktop: gymnastics; light theme");
 }
 
 // Workout: a program, own combinations, the real run with voice and pause, the log, links to a chat and back.
@@ -322,8 +323,10 @@ for (const [app, sport, name] of [["gym", "fitness", "Fitness Coach"], ["rg", "r
   await p.click("text=Политика конфиденциальности"); assert.equal(new URL((await opened(p)).at(-1).url).pathname, "/privacy.html");
   await p.click("button:has-text('Принимаю')"); await p.click(".mode-card >> text=Self-training");
   await p.waitForSelector(".header__title:text-is('" + name + "')"); assert.match(bots[app], /^[a-z][a-z0-9_]{1,28}bot$/); await p.waitForTimeout(250); await shot(p, "30-home-" + app);
-  await p.click("button:text-is('Новый разбор')");
-  assert.equal((await opened(p)).at(-1).url, "https://andreivanov79.github.io/Sport-coach-browser/" + sport + "/#coach=1&ret=" + (bots[app] ?? bots.general) + "&l=ru", "straight to its analyzer");
+  if (app === "boxing") await p.click("button:text-is('Разобрать видео')"); else { await p.click("button:text-is('Начать подход')"); await p.waitForSelector("h1:text('Что делаем?')"); await p.click("button.row:has-text('" + (app === "gym" ? "Жим лёжа" : "Равновесия") + "')"); await shot(p, "34-set-" + app); }
+  await p.click("button:has-text('Снять')");
+  assert.equal(await p.getAttribute(".analyzer iframe", "src"), "/Sport-coach-browser/" + sport + "/#embed=1&act=camera&e=" + { gym: "press", rg: "balance", boxing: "auto" }[app] + "&l=ru", "its own analyzer, told what to look for");
+  await p.evaluate(() => window.__tg.back()); await p.waitForSelector(".analyzer", { state: "detached" }); await p.evaluate(() => window.__tg.back());
   await p.click("button.train-card");
   if (app === "boxing") { await p.waitForSelector("text=Как в бою"); await p.context().close(); continue; }
   await p.waitForSelector("h1:text('Интервальный таймер')"); assert.equal(await p.locator("text=/джеб|бокс|раунд/i").count(), 0, "nothing of boxing"); await shot(p, "31-train-" + app);
@@ -334,7 +337,7 @@ for (const [app, sport, name] of [["gym", "fitness", "Fitness Coach"], ["rg", "r
   await p.click("button:has-text('Отправить в чат')"); assert.equal(new URL((await opened(p)).at(-1).url).searchParams.get("url"), "https://t.me/" + (bots[app] ?? bots.general) + "?startapp=w1_2-10-10-1_");
   await p.click("button:text-is('Начать')"); await p.waitForSelector(".run--work", { timeout: 15000 }); await p.waitForSelector("text=Подход 1 из 2"); await shot(p, "33-run-" + app);
   await p.waitForSelector(".run--rest", { timeout: 15000 }); await p.waitForSelector("h1:text('Тренировка пройдена')", { timeout: 40000 }); await p.waitForSelector("text=Подходы: 2 из 2");
-  await p.click("button:text-is('Разобрать технику по видео')"); assert.match((await opened(p)).at(-1).url, new RegExp("/" + sport + "/#"));
+  await p.waitForSelector("button:has-text('Выбрать видео')");
   assert.deepEqual(got, [200], "the voice is found from the sport's folder"); await p.context().close();
 }
 console.log("sport apps: /boxing/, /gym/, /rg/ with their analyzers; interval timer");
@@ -370,6 +373,8 @@ console.log("sport apps: /boxing/, /gym/, /rg/ with their analyzers; interval ti
     : cb({ type: "ENDPOINT_ERROR", parameters: { code: "LIMIT" } }), 50); } }; });
   await c.goto(host + "?mock&lang=ru&user=12");
   await c.click("role=radio[name='Русский']"); await c.click("button:has-text('Принимаю')"); await c.click(".mode-card >> text=Self-training");
+  await c.click("button:has-text('Разобрать видео')"); await c.click("button.row:has-text('Бокс')"); await c.click("button:has-text('Открыть разбор в браузере')");
+  assert.equal((await opened(c)).at(-1).url, "https://andreivanov79.github.io/Sport-coach-browser/boxing/#coach=1&ret=coach_desk_lite_bot&l=ru", "another site: the analyzer opens in the browser"); await c.evaluate(() => window.__tg.back());
   await c.click("button.train-card"); await c.click("button.train-card:has-text('Подобрать')");
   await c.fill("textarea", "устаю в третьем раунде"); await shot(c, "21-agent");
   await c.click("button:text-is('Подобрать')");
