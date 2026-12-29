@@ -3,6 +3,7 @@ import { useLanguage, useT } from "../i18n/index.ts";
 import { BOXING, SPORT } from "../lib/app.ts";
 import type { Mode } from "../lib/profile.ts";
 import type { Summary } from "../../../shared/summary.ts";
+import { InstallCard } from "../components/InstallCard.tsx";
 import { week, type Session } from "../lib/trainlog.ts";
 import { findingTitle, findingTone, mainFault } from "../lib/dictionary.ts";
 import { advise, days, type Entry } from "../lib/diary.ts";
@@ -55,6 +56,7 @@ export function Home({ mode, items, diary, sessions, onTrain, onSet, onNewAnalys
   };
   return (
     <div className="screen">
+      <InstallCard />
       <Next line={lines.find(l => seen(l) || (l.entry && !isWorkout(l.entry)))} summary={seen} onSet={onSet} onDrill={onDrill} />
       {train}
       <h1>{t("home.self.title")}</h1>

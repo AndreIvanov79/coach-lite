@@ -3,6 +3,7 @@ import { useLanguage, useT } from "../i18n/index.ts";
 import type { Sport } from "../../../shared/handoff.ts";
 import type { Summary } from "../../../shared/summary.ts";
 import { embedUrl, readMessage } from "../lib/embed.ts";
+import { BackButton } from "./BackButton.tsx";
 import { openAnalyzer } from "../lib/telegram.ts";
 
 const PATIENCE = 25_000;
@@ -29,6 +30,7 @@ export function AnalyzerFrame({ sport, exercise, camera, file, duration, shown, 
   }, []); // one video per mount
   return (
     <div className="analyzer" hidden={!shown}>
+      <BackButton words />
       {state !== "ready" && (
         <div className="analyzer__wait">
           <p className={state === "late" ? "error" : "hint"}>{t(state === "late" ? "frame.late" : "frame.loading")}</p>

@@ -1,5 +1,5 @@
 // Languages and lookup without React (also used by tests). RU is the base set; EN and RO must have the same keys.
-import { APP, BOT, BOXING } from "../lib/app.ts";
+import { APP, BOT, BOXING, WEB } from "../lib/app.ts";
 import { ru, type StringKey } from "./ru.ts";
 import { en } from "./en.ts";
 import { ro } from "./ro.ts";
@@ -27,9 +27,9 @@ export function resolveLanguage(...candidates: (string | null | undefined)[]): L
 }
 
 const own = (lang: Language, key: string) => BUNDLES[lang][key as StringKey] as string | undefined;
-/** {app} and {bot} are this Mini App's; a sport without combinations has its own wording of some lines, "<key>.plain". */
+/** {app} and {bot} are this Mini App's; a sport without combinations has its own wording of some lines, "<key>.plain"; so has the browser version, "<key>.web". */
 export function translate(lang: Language, key: StringKey, params?: Record<string, string | number>): string {
-  const raw = (!BOXING && own(lang, key + ".plain")) || BUNDLES[lang][key] || BUNDLES.en[key] || key;
+  const raw = (WEB && own(lang, key + ".web")) || (!BOXING && own(lang, key + ".plain")) || BUNDLES[lang][key] || BUNDLES.en[key] || key;
   const all: Record<string, string | number> = { app: own(lang, "app.name" + (APP ? "." + APP : ""))!, bot: BOT, ...params };
   return raw.replace(/\{(\w+)\}/g, (m, name: string) => (name in all ? String(all[name]) : m));
 }

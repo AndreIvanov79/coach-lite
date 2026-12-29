@@ -1,6 +1,7 @@
 // "My progress": Self-training summaries in CloudStorage, several per key (self_1, self_2, …; SPEC 8.5).
 // A key holds up to 4096 characters, about 8-12 summaries; the next key starts when the last one is full.
 import { LIMITS, StoreError, type Store } from "./cloud.ts";
+import { appendAll } from "./diary.ts";
 import { validateSummary, type Summary } from "../../../shared/summary.ts";
 
 const SELF = /^self_(\d+)$/;
@@ -50,9 +51,15 @@ export async function saveSelf(store: Store, summary: Summary): Promise<"saved" 
   const batches = await loadBatches(store);
   const plan = planSave(batches, summary);
   if (!plan) return "exists";
-  if (plan.isNew && (await store.keys()).length >= LIMITS.keys) throw new StoreError("full", "Telegram CloudStorage is full (1024 keys)");
+  if (plan.isNew && await store.full()) throw new StoreError("full", "the storage is full");
   await store.write(plan.key, pack(plan.items));
   return "saved";
+}
+
+/** Many at once, like addEntries of the diary. */
+export async function addSummaries(store: Store, summaries: Summary[]): Promise<number> {
+  const list = await loadBatches(store), known = new Set(list.flatMap(b => b.items.map(s => s.id)));
+  return appendAll(store, "self_", list.at(-1), summaries.filter(s => !known.has(s.id)).sort((a, b) => a.t - b.t));
 }
 
 /** A result straight from the analyzer inside the app: the same report again (another athlete chosen) replaces the old one. */

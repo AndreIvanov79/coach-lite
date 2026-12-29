@@ -69,6 +69,36 @@ export function deviceKV(api: DeviceStorageApi, timeoutMs = 5000): LocalKV {
   };
 }
 
+/** This browser's own database (the version without Telegram). One database per app, so the three diaries do not mix. */
+export function indexedKV(name: string, factory: IDBFactory = indexedDB): KV {
+  let opening: Promise<IDBDatabase> | null = null;
+  const open = () => opening ??= new Promise<IDBDatabase>((resolve, reject) => {
+    const r = factory.open(name, 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("kv"); };
+    // iOS may close the database of a page that slept: the next call opens it again.
+    r.onsuccess = () => { r.result.onclose = r.result.onversionchange = () => { r.result.close(); opening = null; }; resolve(r.result); };
+    r.onerror = r.onblocked = () => { opening = null; reject(r.error ?? new Error("the browser's storage is closed")); };
+  });
+  const run = async <T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => T): Promise<T> => {
+    const once = async () => {
+      const tx = (await open()).transaction("kv", mode), out = work(tx.objectStore("kv"));
+      await new Promise<void>((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onerror = tx.onabort = () => reject(tx.error ?? new Error("not stored")); });
+      return out;
+    };
+    try { return await once(); } catch (e) { if ((e as DOMException)?.name !== "InvalidStateError") throw e; opening = null; return once(); }
+  };
+  return {
+    async get(keys) {
+      const got = await run("readonly", s => keys.map(k => s.get(k))), out: Record<string, string> = {};
+      got.forEach((r, i) => { if (typeof r.result === "string") out[keys[i]] = r.result; });
+      return out;
+    },
+    async set(key, value) { await run("readwrite", s => s.put(value, key)); },
+    async remove(keys) { await run("readwrite", s => keys.map(k => s.delete(k))); },
+    async keys() { return (await run("readonly", s => s.getAllKeys())).result.map(String); }
+  };
+}
+
 export function browserKV(storage: Pick<Storage, "getItem" | "setItem"> | null): LocalKV {
   const memory = new Map<string, string>();
   return {
@@ -83,6 +113,8 @@ const RETRY = [2000, 5000, 15000, 60000];
 
 export type StoreOptions = {
   outboxKey?: string;
+  /** Telegram's limit unless told otherwise; a browser has none worth counting. */
+  maxKeys?: number;
   now?: () => number;
   schedule?: (fn: () => void, ms: number) => () => void;
 };
@@ -94,6 +126,7 @@ export class Store {
   private cancelRetry: (() => void) | null = null;
   private listeners = new Set<(s: StoreState) => void>();
   private error: string | null = null;
+  readonly maxKeys: number;
   private readonly cloud: KV;
   private readonly local: LocalKV;
   private readonly outboxKey: string;
@@ -104,6 +137,7 @@ export class Store {
   constructor(cloud: KV, local: LocalKV, options: StoreOptions = {}) {
     this.cloud = cloud; this.local = local;
     this.outboxKey = options.outboxKey ?? "cdl_outbox";
+    this.maxKeys = options.maxKeys ?? LIMITS.keys;
     this.now = options.now ?? Date.now;
     this.schedule = options.schedule ?? ((fn, ms) => { const t = setTimeout(fn, ms); return () => clearTimeout(t); });
   }
@@ -138,6 +172,9 @@ export class Store {
     if (text === null) return null;
     try { return JSON.parse(text) as T; } catch { return null; }
   }
+
+  /** A new key would not fit any more. */
+  async full(more = 1): Promise<boolean> { return this.maxKeys !== Infinity && (await this.keys()).length + more > this.maxKeys; }
 
   async keys(): Promise<string[]> {
     const all = new Set(await this.cloud.keys());

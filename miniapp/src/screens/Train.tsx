@@ -3,7 +3,8 @@ import { useLanguage, useT, type StringKey, type Translate } from "../i18n/index
 import type { Store } from "../lib/cloud.ts";
 import { Player, word, type Style } from "../lib/player.ts";
 import { APP, BOXING, SPORT } from "../lib/app.ts";
-import { backButton, confirmDialog, guardClosing, haptic, shareToChat, workoutLink } from "../lib/telegram.ts";
+import { ShareButton } from "../components/ShareButton.tsx";
+import { backButton, confirmDialog, guardClosing, haptic } from "../lib/telegram.ts";
 import { removeWorkout, saveWorkout, week, type Saved, type Session } from "../lib/trainlog.ts";
 import { INTERVAL, INTERVALS, LIMIT, PUSH, TIRE, TIRES, TIRE_DEFAULT, TIRE_KEYS, TIRE_MAX, tireAt, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, interval, levelOf, program, totalSeconds, type Move, type ProgramId, type Tire, type Workout } from "../lib/workout.ts";
 import { dictate, recognition } from "../lib/dictate.ts";
@@ -208,7 +209,7 @@ export function WorkoutSetup({ store, initial, title, note, last, fromLink, save
       <section className="group">
         <h3>{t(coach ? "train.sendStudent" : "train.sendFriend")}</h3>
         <p className="hint">{t("train.sendHint")}</p>
-        <button className="button button--soft" onClick={() => shareToChat(t(coach ? "train.textStudent" : "train.textFriend", { plan: plan(ready(), t) }), workoutLink(encodeWorkout(ready())))}>{t("train.send")}</button>
+        <ShareButton label={t("train.send")} make={() => ({ text: t(coach ? "train.textStudent" : "train.textFriend", { plan: plan(ready(), t) }), param: encodeWorkout(ready()) })} />
       </section>
 
       <section className="group">
@@ -313,7 +314,7 @@ export function Done({ workout, rounds, seconds, film, summary, before, videoOpe
             : <><VideoButtons sport={SPORT ?? "boxing"} film={false} onCamera={() => {}} onFile={onFile} /><p className="hint">{t("done.analyzeHint")}</p></>}
         </section>}
       <section className="group">
-        <button className="button button--soft" onClick={() => shareToChat(t("done.text", { n: rounds, of: workout.rounds, t: clock(seconds) }), workoutLink(encodeWorkout(workout)))}>{t("done.share")}</button>
+        <ShareButton label={t("done.share")} make={() => ({ text: t("done.text", { n: rounds, of: workout.rounds, t: clock(seconds) }), param: encodeWorkout(workout) })} />
         <p className="hint">{t("done.shareHint")}</p>
       </section>
       <div className="spacer" />

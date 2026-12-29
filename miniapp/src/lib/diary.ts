@@ -53,8 +53,24 @@ export async function putEntry(store: Store, entry: Entry): Promise<void> {
   const list = await batches(store), known = list.find(b => b.items.some(e => e.id === entry.id)), last = list.at(-1);
   if (known) { const text = pack(known.items.map(e => e.id === entry.id ? entry : e)); if (text.length <= LIMITS.valueLength) return store.write(known.key, text); await removeEntry(store, entry.id); return putEntry(store, entry); }
   if (last && pack([...last.items, entry]).length <= LIMITS.valueLength) return store.write(last.key, pack([...last.items, entry]));
-  if ((await store.keys()).length >= LIMITS.keys) throw new StoreError("full", "Telegram CloudStorage is full (1024 keys)");
+  if (await store.full()) throw new StoreError("full", "the storage is full");
   return store.write("log_" + ((last?.n ?? 0) + 1), pack([entry]));
+}
+/** Many lines at once (a copy brought from another place): those with a known id are skipped. Returns how many were added. */
+export async function addEntries(store: Store, entries: Entry[]): Promise<number> {
+  const list = await batches(store), known = new Set(list.flatMap(b => b.items.map(e => e.id))), last = list.at(-1);
+  return appendAll(store, "log_", last, entries.filter(e => !known.has(e.id)).sort((a, b) => a.t - b.t));
+}
+/** Fills the last key, then new ones; nothing is written when there is no room for all of it. */
+export async function appendAll<T extends { id: string }>(store: Store, prefix: string, last: { n: number; items: T[] } | undefined, items: T[]): Promise<number> {
+  if (!items.length) return 0;
+  const text = (x: T[]) => JSON.stringify({ v: 1, items: x }), out: { n: number; items: T[] }[] = [];
+  let now = { n: last?.n ?? 1, items: [...last?.items ?? []] };
+  for (const x of items) { if (now.items.length && text([...now.items, x]).length > LIMITS.valueLength) { out.push(now); now = { n: now.n + 1, items: [] }; } now.items.push(x); }
+  out.push(now);
+  if (await store.full(out.length - (last ? 1 : 0))) throw new StoreError("full", "the storage is full");
+  for (const b of out) await store.write(prefix + b.n, text(b.items));
+  return items.length;
 }
 export async function removeEntry(store: Store, id: string): Promise<void> {
   for (const b of await batches(store)) if (b.items.some(e => e.id === id)) { const rest = b.items.filter(e => e.id !== id); await store.write(b.key, rest.length ? pack(rest) : null); }

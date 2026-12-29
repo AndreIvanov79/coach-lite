@@ -5,7 +5,9 @@ import { StoreError, type Store, type StoreState } from "./lib/cloud.ts";
 import { flatten, loadBatches, previous, putSelf, removeSelf, saveSelf } from "./lib/progress.ts";
 import { PROFILE_KEY, accept, needsConsent, parseProfile, type Mode, type Profile } from "./lib/profile.ts";
 import { OldTelegramError, openStore } from "./lib/session.ts";
-import { SPORT } from "./lib/app.ts";
+import { SPORT, WEB } from "./lib/app.ts";
+import { askToKeep } from "./lib/browser.ts";
+import { BackButton } from "./components/BackButton.tsx";
 import { backButton, confirmDialog, guardClosing, haptic, inTelegram, initTelegram, onThemeChange, startParam, webApp } from "./lib/telegram.ts";
 import { decodeSummary, isSummaryParam, type Summary } from "../../shared/summary.ts";
 import { SPORT_CODE, SPORT_NAME } from "../../shared/summary.ts";
@@ -38,7 +40,7 @@ type Boot =
   | { kind: "error"; message: string; retry: boolean }
   | { kind: "ready"; store: Store };
 
-/** A stack of screens; "back" is Telegram's BackButton (SPEC 9). */
+/** A stack of screens; "back" is Telegram's BackButton or, in a browser, our own (SPEC 9). */
 type Screen =
   | { name: "consent" }
   | { name: "mode" }
@@ -78,7 +80,7 @@ export function App() {
   const start = useCallback(async () => {
     setBoot({ kind: "loading" });
     initTelegram();
-    if (!inTelegram()) { setBoot({ kind: "outside" }); return; }
+    if (!WEB && !inTelegram()) { setBoot({ kind: "outside" }); return; }
     try {
       const store = await openStore();
       const loaded = parseProfile(await store.readJSON(PROFILE_KEY));
@@ -134,6 +136,13 @@ export function App() {
   const reloadItems = useCallback(async () => {
     if (boot.kind === "ready") setItems(flatten(await loadBatches(boot.store).catch(() => [])));
   }, [boot]);
+
+  /** After a copy was brought in. */
+  const reloadAll = useCallback(async () => {
+    if (boot.kind !== "ready") return;
+    setProfile(parseProfile(await boot.store.readJSON(PROFILE_KEY))); await reloadItems();
+    setDiary(await loadDiary(boot.store)); setSessions(await loadSessions(boot.store)); setSaved(await loadSaved(boot.store));
+  }, [boot, reloadItems]);
 
   /** One line of the diary: on the screen at once, in the cloud right after. */
   const putLine = useCallback(async (x: Entry) => {
@@ -251,7 +260,7 @@ export function App() {
       </div>
     );
     switch (screen.name) {
-      case "consent": return <Consent onLanguage={l => void save({ ...profile, lang: l })} onAccept={() => { haptic("success"); const next = accept(profile); void save(next); afterSetup(next); }} />;
+      case "consent": return <Consent onLanguage={l => void save({ ...profile, lang: l })} onAccept={() => { haptic("success"); if (WEB) void askToKeep(); const next = accept(profile); void save(next); afterSetup(next); }} />;
       case "mode": return <ModeSelect current={profile.mode} onPick={(mode: Mode) => { const next = { ...profile, mode }; void save(next); afterSetup(next); }} />;
       case "sport": return <SportPick onPick={sport => setScreen(sport === "boxing" ? { name: "video", sport } : { name: "exercises", s: sport === "rg" ? "r" : "f" })} />;
       case "video": return <Video sport={screen.sport} onCamera={() => film({ sport: screen.sport, camera: true, file: null, exercise: "auto", given: {} })} onFile={file => film({ sport: screen.sport, camera: false, file, exercise: "auto", given: {} })} />;
@@ -264,7 +273,7 @@ export function App() {
           onRename={() => setScreen({ name: "exercises", s: screen.s, entry: screen.entry })} onOpen={id => setScreen({ name: "detail", id })} onVideo={() => setShotShown(true)}
           onAgain={x => setScreen({ name: "set", s: screen.s, e: screen.e, entry: x?.id })} />;
       }
-      case "settings": return <Settings store={boot.store} profile={profile} sync={sync} onChange={next => void save(next)} />;
+      case "settings": return <Settings store={boot.store} profile={profile} sync={sync} onChange={next => void save(next)} onImported={() => void reloadAll()} />;
       case "received": return <Received onDrill={(w, title, note, e) => setScreen({ name: "workout", w, title, note, e, from: "train", back: screen })} summary={screen.summary} saved={!!screen.summary && !!items?.some(x => x.id === screen.summary!.id)}
         onSave={saveSummary} onOpen={id => setScreen({ name: "detail", id })} onDone={() => setScreen({ name: "home" })} />;
       case "find": return <Find onFound={f => setScreen({ name: "workout", w: f.w, title: f.title || translate(lang, "find.result"), from: "train", back: { name: "find" },
@@ -287,14 +296,14 @@ export function App() {
       // falls through: the analysis was deleted on another device
       default: return <Home mode={profile.mode ?? "self"} items={items} diary={diary} onSet={openSet} onDrill={(w, title, note, e) => setScreen({ name: "workout", w, title, note, e, from: "train", back: { name: "home" } })} sessions={sessions} onTrain={() => setScreen({ name: "train" })} onNewAnalysis={() => setScreen(!SPORT ? { name: "sport" } : { name: "video", sport: SPORT })} onOpen={id => setScreen({ name: "detail", id })} />;
     }
-  }, [boot, screen, profile, sync, lang, items, save, afterSetup, start, saveSummary, deleteSummary, saved, sessions, finish, diary, shot, film, putLine, removeLine, rename]);
+  }, [boot, screen, profile, sync, lang, items, save, afterSetup, start, saveSummary, deleteSummary, saved, sessions, finish, diary, shot, film, putLine, removeLine, rename, reloadAll]);
 
   const showHeader = boot.kind === "ready" && screen.name !== "run" && screen.name !== "consent" && !(screen.name === "mode" && !profile.mode);
   return (
     <LanguageContext.Provider value={lang}>
       <div className="app">
         {showHeader && <Header mode={profile.mode ?? "self"} onMode={() => setScreen({ name: "mode" })} onSettings={() => setScreen({ name: "settings" })} />}
-        {boot.kind === "ready" && sync.pending > 0 && <SyncBar pending={sync.pending} />}
+        {boot.kind === "ready" && sync.pending > 0 && (!WEB || sync.error) && <SyncBar pending={sync.pending} />}
         {rest && boot.kind === "ready" && screen.name !== "run" && <RestBar rest={rest} onChange={setRest} />}
         {content}
         {shot && <AnalyzerFrame key={shot.key} sport={shot.sport} camera={shot.camera} file={shot.file} duration={shot.duration} shown={shotShown}
@@ -308,6 +317,7 @@ function Header({ mode, onMode, onSettings }: { mode: Mode; onMode: () => void; 
   const t = useT();
   return (
     <header className="header">
+      <BackButton />
       <span className="header__title">{t("app.name.own")}{SPORT === "boxing" && <small>{t("sport.boxing")}</small>}</span>
       <button className="chip" onClick={onMode} aria-label={t("mode.switch")}>{t(mode === "coach" ? "mode.coach" : "mode.self")}<span aria-hidden="true"> ⇄</span></button>
       <button className="icon-button" onClick={onSettings} aria-label={t("app.settings")} title={t("app.settings")}>

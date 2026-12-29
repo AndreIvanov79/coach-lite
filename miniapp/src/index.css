@@ -13,6 +13,16 @@
   --radius: 14px;
   color-scheme: light dark;
 }
+/* The browser version (lib/app.ts, WEB): light or dark as the phone is set, and its notch instead of Telegram's bars. */
+:root[data-web] { --tg-content-safe-area-inset-top: env(safe-area-inset-top, 0px); --tg-safe-area-inset-bottom: env(safe-area-inset-bottom, 0px); }
+@media (prefers-color-scheme: light) {
+  :root[data-web] { --bg: #ffffff; --fg: #101418; --hint: #6b7680; --link: #1f74b8; --card: #f0f2f5; --accent: #2077bd; --danger: #c43d3d; }
+}
+.back { margin-left: -8px; color: var(--fg); }
+.back ~ .header__title small { display: none; }
+.icon-button.back--words { position: absolute; z-index: 1; left: 0; top: var(--tg-content-safe-area-inset-top, 0px); height: 44px; margin: 0; padding: 0 14px 0 8px; display: flex; align-items: center; gap: 2px; color: #e9eeeb; font-weight: 550; }
+:root[data-web] .analyzer { padding-top: calc(44px + env(safe-area-inset-top, 0px)); }
+.install__actions { display: flex; gap: 10px; } .install__actions .button { flex: 1; }
 * { box-sizing: border-box; }
 html, body, #root { min-height: 100%; }
 body {

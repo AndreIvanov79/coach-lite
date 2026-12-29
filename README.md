@@ -40,6 +40,13 @@ A new bot must also be added to `RETURN_TARGETS` in the analyzer (`src/handoff/t
 Publishing: `deploy/github-pages.yml` (copy to `.github/workflows/pages.yml`) builds and publishes
 `miniapp/dist` on GitHub Pages; that URL is the bot's Main Mini App in BotFather.
 
+## Browser version
+
+The same pages work without Telegram: https://andreivanov79.github.io/coach-lite/boxing/, `/gym/`, `/rg/`. One code and one
+interface; the thin layer that differs is `lib/browser.ts` (Back, sharing, installing, offline), `indexedKV` in `lib/cloud.ts`
+(the diary in this browser) and the `.web` lines of the dictionaries. The diary moves between Telegram and the browser with
+Settings → Copy of the diary. Details: SPEC.md 9.1. Check: `node scripts/qa-browser.mjs --analyzer ../sport-coach-browser/dist --gym set.webm`.
+
 ## Finding a workout and the agent
 
 `lib/coach.ts` holds the coach's rules: levels, allowed moves, a check of any workout, a choice by rules (no model), and

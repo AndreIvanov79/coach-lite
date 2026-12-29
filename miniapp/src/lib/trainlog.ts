@@ -16,6 +16,18 @@ export async function addSession(store: Store, r: number, s: number, now = new D
   while (JSON.stringify({ v: 1, items }).length > LIMITS.valueLength) items = items.slice(1);
   await store.writeJSON(key, { v: 1, items });
 }
+/** Sessions of a copy, month by month; the same minute is the same workout. */
+export async function addSessions(store: Store, from: Store): Promise<number> {
+  let added = 0;
+  for (const key of (await from.keys()).filter(k => KEY.test(k))) {
+    const own = parseSessions(await store.read(key)), fresh = parseSessions(await from.read(key)).filter(x => !own.some(o => o.t === x.t));
+    if (!fresh.length) continue;
+    let items = [...own, ...fresh].sort((a, b) => a.t - b.t);
+    while (JSON.stringify({ v: 1, items }).length > LIMITS.valueLength) items = items.slice(1);
+    await store.writeJSON(key, { v: 1, items }); added += fresh.length;
+  }
+  return added;
+}
 export async function loadSessions(store: Store): Promise<Session[]> {
   const keys = (await store.keys()).filter(k => KEY.test(k)).slice(-3); // sorted by month
   if (!keys.length) return [];

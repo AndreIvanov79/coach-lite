@@ -1,7 +1,8 @@
 // The only place that knows about Telegram.WebApp (adapted from coach-tg/frontend/src/lib/telegram.ts).
-// Everything here degrades to "not in Telegram" so the app can explain itself when opened in a plain browser.
+// In a plain browser (WEB) the same calls are answered by lib/browser.ts.
 
-import { BOT } from "./app.ts";
+import { BOT, WEB } from "./app.ts";
+import { setBack, share, takeStart, webLink } from "./browser.ts";
 import { analyzerUrl, openLinkOptions, type Sport } from "../../../shared/handoff.ts";
 
 export type TelegramUser = { id: number; first_name?: string; username?: string; language_code?: string };
@@ -60,6 +61,16 @@ export function inTelegram(app: WebApp | null = webApp()): boolean {
   return !!(app && (app.initData || app.initDataUnsafe?.user?.id));
 }
 
+/** Telegram adds its launch data after "#"; its script keeps a copy for reloads. Says nothing about a page opened from a link in a chat. */
+export function launchedByTelegram(): boolean {
+  if (webApp() || /[#&]tgWebApp/.test(location.hash)) return true;
+  try { return !!sessionStorage.getItem("__telegram__initParams") && sessionStorage.getItem("__telegram__initParams") !== "{}"; } catch { return false; }
+}
+/** Telegram's script is asked for only inside Telegram: the browser version must open where telegram.org does not. */
+export const loadTelegram = (): Promise<void> => webApp() ? Promise.resolve() : new Promise(resolve => {
+  const s = document.createElement("script"); s.src = "https://telegram.org/js/telegram-web-app.js"; s.onload = s.onerror = () => resolve(); document.head.append(s);
+});
+
 export const atLeast = (version: string, app: WebApp | null = webApp()) => !!app?.isVersionAtLeast?.(version);
 
 export function initTelegram(): void {
@@ -75,12 +86,14 @@ export const platform = (): string => webApp()?.platform ?? "unknown";
 
 /** `startapp` of the link that opened the Mini App (also passed as ?tgWebAppStartParam=). */
 export function startParam(): string | null {
+  if (WEB) return takeStart();
   const fromApp = webApp()?.initDataUnsafe?.start_param;
   if (fromApp) return fromApp;
   try { return new URLSearchParams(location.search).get("tgWebAppStartParam"); } catch { return null; }
 }
 
 export function haptic(kind: "light" | "success" | "error" = "light"): void {
+  if (WEB) { try { navigator.vibrate?.(kind === "error" ? [40, 60, 40] : kind === "success" ? 30 : 10); } catch { /* not allowed before a tap */ } return; }
   const h = webApp()?.HapticFeedback;
   if (!h) return;
   if (kind === "light") h.impactOccurred("light");
@@ -94,24 +107,28 @@ export function openExternal(url: string, options?: { try_browser?: "chrome" }):
   else window.open(url, "_blank", "noopener");
 }
 
-/** Telegram's "send to a chat" window: the person picks the chat and sends the message themselves. */
-export function shareToChat(text: string, url?: string): void {
-  const link = "https://t.me/share/url?url=" + encodeURIComponent(url ?? "https://t.me/" + BOT) + "&text=" + encodeURIComponent(text);
-  const app = webApp();
-  if (app && inTelegram(app)) app.openTelegramLink(link); else window.open(link, "_blank", "noopener");
+/** Telegram's "send to a chat" window, or the phone's own "share": the person picks the chat and sends the message themselves. */
+export async function shareToChat(text: string, url: string): Promise<"copied" | null> {
+  if (WEB) return share(text, url);
+  webApp()?.openTelegramLink("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text));
+  return null;
 }
-export const workoutLink = (param: string) => "https://t.me/" + BOT + "?startapp=" + param;
+/** Opens where it was sent from: the bot from Telegram, this page from the browser. */
+export const workoutLink = (param: string) => WEB ? webLink(param) : "https://t.me/" + BOT + "?startapp=" + param;
 
 /** During a workout a swipe or a stray tap must not close the app. */
+const stay = (e: BeforeUnloadEvent) => { e.preventDefault(); };
 export function guardClosing(on: boolean): void {
+  if (WEB) { if (on) window.addEventListener("beforeunload", stay); else window.removeEventListener("beforeunload", stay); return; }
   const app = webApp();
   if (!app) return;
   if (atLeast("6.2")) (on ? app.enableClosingConfirmation : app.disableClosingConfirmation)?.call(app);
   if (atLeast("7.7")) (on ? app.disableVerticalSwipes : app.enableVerticalSwipes)?.call(app);
 }
 
-/** Telegram's own BackButton instead of browser history (history in the WebView is unreliable). */
+/** Telegram's own BackButton (history in its WebView is unreliable); in a browser, our button and the phone's gesture. */
 export function backButton(onClick: (() => void) | null): () => void {
+  if (WEB) { setBack(onClick); return () => setBack(null); }
   const button = webApp()?.BackButton;
   if (!button || !atLeast("6.1")) return () => {};
   if (!onClick) { button.hide(); return () => {}; }

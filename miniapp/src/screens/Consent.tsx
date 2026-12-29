@@ -1,3 +1,4 @@
+import { InstallCard } from "../components/InstallCard.tsx";
 import { ROOT } from "../lib/app.ts";
 import { LANGUAGES, LANGUAGE_NAMES, useLanguage, useT, type Language } from "../i18n/index.ts";
 import { openExternal } from "../lib/telegram.ts";
@@ -22,6 +23,7 @@ export function Consent({ onAccept, onLanguage }: { onAccept: () => void; onLang
           <button className="link" onClick={() => openExternal(documentUrl("privacy", lang))}>{t("consent.privacy")}</button>
         </p>
       </div>
+      <InstallCard first />
       <div className="spacer" />
       <button className="button button--wide" onClick={onAccept}>{t("consent.accept")}</button>
     </div>

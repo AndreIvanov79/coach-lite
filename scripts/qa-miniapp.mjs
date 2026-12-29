@@ -1,4 +1,4 @@
-// Mini App QA in Chromium with a stand-in for Telegram (miniapp/test/telegram-mock.js): outside Telegram, an old
+// Mini App QA in Chromium with a stand-in for Telegram (miniapp/test/telegram-mock.js): the browser version opens outside Telegram, an old
 // Telegram, first launch (Accept → mode), the analyzer link, BackButton, settings that survive a restart, a summary
 // from the analyzer, and the offline outbox. telegram.org is never contacted.
 // Usage: npm run build && node scripts/qa-miniapp.mjs [--chrome /path/to/chrome] [--out artifacts/miniapp]
@@ -39,14 +39,13 @@ const cloud = page => page.evaluate(() => window.__tg.cloud());
 const opened = page => page.evaluate(() => window.__tg.opened);
 const backVisible = page => page.evaluate(() => document.documentElement.dataset.back === "1");
 
-// Outside Telegram: explains itself and links to the bot.
+// Outside Telegram the browser version opens (qa-browser.mjs checks it whole).
 {
   const page = await phone({ telegram: false });
   await page.goto(base);
-  await page.waitForSelector("text=Open in Telegram");
-  assert.equal(await page.getAttribute("a.button", "href"), "https://t.me/coach_desk_lite_bot?startapp");
+  await page.waitForSelector("text=in this browser");
   await page.context().close();
-  console.log("outside Telegram: link to the bot");
+  console.log("outside Telegram: the browser version");
 }
 
 // Telegram without CloudStorage (Bot API < 6.9).

@@ -10,6 +10,9 @@ export const APP: AppId | null = page?.app && page.app in APPS ? page.app as App
 export const SPORT: Sport | null = APP && APPS[APP].sport;
 /** Spoken combinations, dictation and the boxing programs; elsewhere a plain interval timer. */
 export const BOXING = APP === null || APP === "boxing";
+/** The same pages opened in a plain browser: the diary lives in this browser, and "Back", colours and sharing are our own. */
+export let WEB = false;
+export function setWeb(on: boolean): void { WEB = on; if (page) { if (on) page.web = "1"; else delete page.web; } }
 /** Files of the build (voices, documents) seen from this page. */
 export const ROOT = page?.root ?? "./";
 /** Until a sport has a bot of its own, its links lead to the general one, never to a name somebody else may own. */
