@@ -9,7 +9,7 @@ import { removeWorkout, saveWorkout, week, type Saved, type Session } from "../l
 import { INTERVAL, INTERVALS, LIMIT, PUSH, TIRE, TIRES, TIRE_DEFAULT, TIRE_KEYS, TIRE_MAX, tireAt, MOVE_KEYS, PACES, PROGRAMS, clock, encodeWorkout, interval, levelOf, program, totalSeconds, type Move, type ProgramId, type Tire, type Workout } from "../lib/workout.ts";
 import { dictate, recognition } from "../lib/dictate.ts";
 import { canEmbed } from "../lib/embed.ts";
-import { FILM_MAX, Filmer, canFilm, type Film } from "../lib/film.ts";
+import { FILM_MAX, Filmer, canFilm, keepFacing, readFacing, type Facing, type Film } from "../lib/film.ts";
 import type { Summary } from "../../../shared/summary.ts";
 import { SummaryView } from "../components/SummaryView.tsx";
 import { VideoButtons } from "../components/VideoButtons.tsx";
@@ -114,7 +114,7 @@ export function WorkoutSetup({ store, initial, title, note, last, fromLink, save
   const [pref, setPref] = useState<Pref>(readPref);
   const [name, setName] = useState(title && saved.some(s => s.name === title) ? title : "");
   const [stored, setStored] = useState(false);
-  const [film, setFilm] = useState<FilmPref>(readFilm), filming = !coach && canEmbed() && canFilm();
+  const [film, setFilm] = useState<FilmPref>(readFilm), [facing, setFacing] = useState<Facing>(readFacing), filming = !coach && canEmbed() && canFilm();
   const change = (part: Partial<Workout>) => { setW(old => ({ ...old, ...part })); setStored(false); };
   const choose = (p: Pref) => { setPref(p); writePref(p); };
   if (!initial) return (
@@ -136,6 +136,7 @@ export function WorkoutSetup({ store, initial, title, note, last, fromLink, save
       {last && <div className="card"><span className="hint">{t("train.last")}</span><p>{last}</p></div>}
       {filming && <section className="group"><h3>{t("film.title")}</h3>
         <div className="segmented" role="radiogroup" aria-label={t("film.title")}>{(["off", "first", "last"] as const).map(f => <button key={f} role="radio" aria-checked={film === f} className={film === f ? "on" : ""} onClick={() => { setFilm(f); try { localStorage.setItem(FILM, f); } catch { /* private mode */ } }}>{t(("film." + f) as StringKey)}</button>)}</div>
+        {film !== "off" && <div className="segmented" role="radiogroup" aria-label={t("film.camera")}>{(["user", "environment"] as const).map(f => <button key={f} role="radio" aria-checked={facing === f} className={facing === f ? "on" : ""} onClick={() => setFacing(keepFacing(f))}>{t(f === "user" ? "film.user" : "film.environment")}</button>)}</div>}
         <p className="hint">{t(film === "off" ? "film.hintOff" : "film.hint")}</p></section>}
       {BOXING && <Dictation southpaw={pref.southpaw} onApply={d => {
         const { combos, unknown: _, ...settings } = d;
@@ -245,7 +246,7 @@ function useScreenOn(): boolean {
 
 export function Run({ workout, style, southpaw, film, onFinish }: { workout: Workout; style: Style; southpaw: boolean; /** The round to film. */ film: number | null; onFinish: (at: number, film: Film | null) => void }) {
   const t = useT(), lang = useLanguage(), screenOn = useScreenOn();
-  const filmer = useRef<Filmer | null>(null), view = useRef<HTMLVideoElement>(null), [facing, setFacing] = useState<"user" | "environment">("user"), [cam, setCam] = useState<"off" | "on" | "fail">("off");
+  const filmer = useRef<Filmer | null>(null), view = useRef<HTMLVideoElement>(null), [facing, setFacing] = useState<Facing>(readFacing), [cam, setCam] = useState<"off" | "on" | "fail">("off");
   const player = useRef<Player | null>(null), finished = useRef(false), done = useRef(onFinish), asked = useRef<() => void>(() => {});
   done.current = onFinish;
   const [, tick] = useState(0);
@@ -286,7 +287,7 @@ export function Run({ workout, style, southpaw, film, onFinish }: { workout: Wor
       <p className="run__phase">{t(held ? "run.paused" : ("run." + (phase?.kind === "rest" ? "rest" : phase?.kind === "tire" ? "tire" : phase?.kind === "work" ? (workout.push && workout.work >= 2 * PUSH && phase.end - time <= PUSH ? "push" : "work") : phase ? "prepare" : "over")) as StringKey)}</p>
       <p className="run__clock" role="timer">{clock(phase ? phase.end - time : 0)}</p>
       <p className="run__combo">{phase?.kind === "tire" ? t(("tire." + tireAt(workout, time - phase.start)) as StringKey) : call ? comboText(call.combo, t, style, southpaw) : " "}</p>
-      {film !== null && cam !== "fail" && !filmer.current?.film && <div className={"camera" + (phase?.kind === "prepare" ? " camera--big" : "")}><video ref={view} muted playsInline className={facing === "user" ? "mirror" : ""} />{filmer.current?.recording ? <span className="camera__rec">{t("film.rec")}</span> : phase?.kind === "prepare" ? <button className="camera__flip" onClick={() => setFacing(x => x === "user" ? "environment" : "user")}>{t("film.flip")}</button> : null}</div>}
+      {film !== null && cam !== "fail" && !filmer.current?.film && <div className={"camera" + (phase?.kind === "prepare" ? " camera--big" : "")}><video ref={view} muted playsInline className={facing === "user" ? "mirror" : ""} />{filmer.current?.recording ? <span className="camera__rec">{t("film.rec")}</span> : phase?.kind === "prepare" ? <button className="camera__flip" onClick={() => setFacing(keepFacing(facing === "user" ? "environment" : "user"))}>{t("film.flip")}</button> : null}</div>}
       {film !== null && cam === "on" && phase?.kind === "prepare" && <p className="hint">{t("film.stand")}</p>}
       {cam === "fail" && <p className="hint">{t("film.fail")}</p>}
       {filmer.current?.film && <p className="hint">{t("film.ready")}</p>}

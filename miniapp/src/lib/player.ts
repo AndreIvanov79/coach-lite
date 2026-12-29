@@ -3,6 +3,7 @@
 import places from "./voices.json" with { type: "json" };
 import type { Language } from "../i18n/strings.ts";
 import { ROOT } from "./app.ts";
+import { VERSION } from "../version.ts";
 import { MOVES, PUSH, TIRE, WARNING, phases, roundCalls, tireAt, type Call, type Move, type Phase, type Workout } from "./workout.ts";
 
 export type Style = "names" | "numbers";
@@ -37,8 +38,9 @@ export class Player {
     void this.ctx.resume();
     this.origin = this.ctx.currentTime;
     this.timer = setInterval(() => this.pump(), 250);
+    // The version: an older file from the phone's cache would not match the places of the words.
     // The first word is due after a second; if the file is late, that word is skipped, not the workout.
-    fetch(`${ROOT}voice/${lang}.mp3`).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+    fetch(`${ROOT}voice/${lang}.mp3?v=${VERSION}`).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
       .then(b => this.ctx.decodeAudioData(b)).then(b => { this.voice = b; }).catch(() => { this.silent = true; });
   }
   silent = false;

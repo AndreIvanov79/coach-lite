@@ -22,6 +22,8 @@ export function listenBack(): void {
   // After a reload the extra step may still be there.
   armed = (history.state as { back?: number } | null)?.back === 1;
   window.addEventListener("popstate", () => {
+    // Not "back" but a link to a workout tapped on this very page: it is about to load again.
+    if (location.hash.startsWith("#start=")) { handler = null; armed = false; dropping = true; return; }
     if (dropping) { dropping = false; plan(); return; }
     if ((history.state as { back?: number } | null)?.back === 1) { armed = true; plan(); return; } // "forward"
     armed = false; handler?.(); plan();

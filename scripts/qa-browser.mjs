@@ -10,6 +10,8 @@ const server = http.createServer(async (req, res) => { try {
   if (closed) { req.socket.destroy(); return; } if (slow) return;
   const url = new URL(req.url, "http://x"), p = decodeURIComponent(url.pathname);
   if (/^\/Sport-coach-browser\/\w+\/$/.test(p) && !url.search) { res.writeHead(302, { location: p + "?cpu&e2e" }); res.end(); return; }
+  // The redirect above exists only here and a service worker may not answer with it, so the analyzer goes without one.
+  if (/^\/Sport-coach-browser\/\w+\/sw\.js$/.test(p)) { res.writeHead(200, { "content-type": "text/javascript" }); res.end(""); return; }
   const m = p.match(/^\/Sport-coach-browser\/(\w+)\/(.*)$/); let f = m ? path.join(analyzer, m[1], "pwa", m[2]) : path.join(mini, p.replace(/^\/coach-lite/, ""));
   if ((await fs.stat(f)).isDirectory()) f = path.join(f, "index.html"); const body = await fs.readFile(f); res.writeHead(200, { "content-type": types[path.extname(f)] ?? "application/octet-stream" }); res.end(body);
 } catch { res.writeHead(404); res.end(); } });
@@ -75,8 +77,18 @@ console.log("a copy: saved to a file, added once, another sport's is refused");
 // A workout link: made here, opens here, in the same page too.
 await q.click("button.train-card"); await q.locator("button.row", { hasText: "Первые шаги" }).click(); await q.click("button:has-text('Отправить')"); await q.waitForSelector("text=Ссылка скопирована");
 const link = (await q.evaluate(() => navigator.clipboard.readText())).split("\n").at(-1); assert.ok(link.startsWith(base + "boxing/#start=w1_"), link);
-await q.goto(link); await q.waitForSelector("button:text-is('Начать')"); assert.equal(await q.evaluate(() => location.hash), "", "read once"); await shot(q, "10-link"); await q.click(back); await q.waitForSelector("h1:text('Дневник')");
+await q.goto(link); await q.waitForSelector("h1:text('Вам прислали тренировку')"); await q.waitForLoadState(); await q.waitForTimeout(300); assert.equal(await q.evaluate(() => location.hash), "", "read once"); await shot(q, "10-link"); await q.click(back); await q.waitForSelector("h1:text('Дневник')");
 console.log("a workout link opens the browser version");
+
+// The camera is opened once: the one chosen before the start, and the same one next time (Telegram asks at every opening).
+{ const c = await phone(); await c.context().addInitScript(() => { const m = navigator.mediaDevices, ask = m.getUserMedia.bind(m); m.getUserMedia = o => { (window.top.__cams ??= []).push(o.video.facingMode); return ask(o); }; });
+  const cams = () => c.evaluate(() => (window.__cams ?? []).splice(0)); await setup(c, "boxing"); await c.click("button.train-card"); await c.locator("button.row", { hasText: "Первые шаги" }).click();
+  await c.click("role=radio[name='Первый']"); await c.click("role=radio[name='Основная']"); await shot(c, "13-camera"); await c.click("button:text-is('Начать')"); await c.waitForSelector(".camera"); await c.waitForTimeout(1500); assert.deepEqual(await cams(), ["environment"]);
+  c.once("dialog", d => void d.accept()); await c.click("button:has-text('Закончить')"); await c.click("button:has-text('Готово')");
+  const film = async () => { await c.click("button:has-text('Разобрать видео')"); await c.click("button:has-text('Снять')"); await c.frameLocator(".analyzer iframe").locator("#live-start").waitFor({ timeout: 60000 }).catch(async e => { await shot(c, "x"); throw e; }); await c.waitForTimeout(1500); };
+  await film(); assert.deepEqual(await cams(), ["environment"]); await c.frameLocator(".analyzer iframe").locator("#live-switch").click(); await c.waitForTimeout(1500); assert.deepEqual(await cams(), ["user"]);
+  await c.click(".analyzer .back"); await c.waitForSelector(".analyzer", { state: "detached" }); await c.click(back); await film(); assert.deepEqual(await cams(), ["user"], "the camera chosen last time opens first"); await c.context().close(); }
+console.log("the camera chosen last time opens at once");
 
 // From Telegram to the browser: the diary goes through the clipboard.
 { const t = await phone(); await t.context().addInitScript({ content: "if (window.parent === window) {" + mock + "}" }); await t.goto(base + "rg/?mock&lang=ru&user=77"); await t.click("role=radio[name='Русский']"); await t.click("button:has-text('Принимаю')"); await t.click(".mode-card >> text=Self-training");

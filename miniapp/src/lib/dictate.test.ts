@@ -16,6 +16,7 @@ test("Russian: settings and combinations in one phrase, with and without punctua
 test("the hand after the punch, overhand, commas between whole combinations", () => {
   same("пять раундов, апперкот справа, хук слева", { rounds: 5, combos: ["63"] });
   same("джеб в корпус и правый через руку", { combos: ["a4"] });
+  same("левый хук в корпус, правый хук в корпус", { combos: ["hi"] });
   same("Give me 5 rounds, 2 minutes each, 30 second rest, one two, one two three, slip two three two", { rounds: 5, work: 120, rest: 30, combos: ["12", "123", "s232"] });
 });
 test("steps and pivots", () => {

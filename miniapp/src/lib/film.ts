@@ -5,6 +5,12 @@ export type Film = { file: File; duration: number };
 const TYPES = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"];
 export const canFilm = () => typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
+export type Facing = "user" | "environment";
+const CAMERA = "cdl_camera";
+/** The camera chosen last time. Telegram asks for permission at every opening of a camera, so the right one must open first. */
+export const readFacing = (): Facing => { try { return localStorage.getItem(CAMERA) === "environment" ? "environment" : "user"; } catch { return "user"; } };
+export const keepFacing = (f: Facing): Facing => { try { localStorage.setItem(CAMERA, f); } catch { /* private mode */ } return f; };
+
 export class Filmer {
   stream: MediaStream | null = null;
   private recorder: MediaRecorder | null = null;
@@ -12,7 +18,7 @@ export class Filmer {
   private seconds = 0; private since = 0;
   film: Film | null = null;
   private saving: Promise<void> | null = null;
-  async open(facing: "user" | "environment"): Promise<MediaStream> {
+  async open(facing: Facing): Promise<MediaStream> {
     this.stream?.getTracks().forEach(t => t.stop());
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false });
     return this.stream = s;

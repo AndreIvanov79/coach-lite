@@ -30,7 +30,7 @@ async function phone({ telegram = true } = {}) {
   await ctx.route("**/Sport-coach-browser/**", EMPTY);
   if (telegram) await ctx.addInitScript(mock);
   const page = await ctx.newPage();
-  page.on("pageerror", e => errors.push(String(e)));
+  page.on("pageerror", e => errors.push(e.stack ?? String(e)));
   page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
   return page;
 }
@@ -299,7 +299,7 @@ console.log("summary from the analyzer: preview only; damaged link refused");
   // Coach: the same builder, addressed to an athlete. English and Romanian voices load.
   for (const lang of ["en", "ro"]) {
     const c = await phone(); const got = [];
-    c.on("response", r => { if (r.url().endsWith(".mp3")) got.push([r.url().split("/").pop(), r.status()]); });
+    c.on("response", r => { if (r.url().includes(".mp3?v=")) got.push([new URL(r.url()).pathname.split("/").pop(), r.status()]); });
     await c.goto(base + "?mock&lang=" + lang + "&user=" + (lang === "en" ? 8 : 9));
     if (lang === "ro") await c.click("role=radio[name='Română']"); await c.click(".button"); await c.click(".mode-card >> text=Coach");
     await c.click("button.train-card"); await c.click("button.row >> nth=0");
@@ -316,7 +316,7 @@ console.log("summary from the analyzer: preview only; damaged link refused");
 
 // One app per sport: its name, no question about the sport, the way to its analyzer; a plain interval timer outside boxing.
 for (const [app, sport, name] of [["gym", "fitness", "Fitness Coach"], ["rg", "rg", "Rhythm Coach"], ["boxing", "boxing", "Boxing Coach"]]) {
-  const p = await phone(), got = []; p.on("response", r => { if (r.url().endsWith(".mp3")) got.push(r.status()); });
+  const p = await phone(), got = []; p.on("response", r => { if (r.url().includes(".mp3?v=")) got.push(r.status()); });
   await p.goto(base + app + "/?mock&lang=ru&platform=android&user=2" + app.length);
   await p.click("role=radio[name='Русский']"); await p.waitForSelector("text=" + name + " хранит ваши данные");
   await p.click("text=Политика конфиденциальности"); assert.equal(new URL((await opened(p)).at(-1).url).pathname, "/privacy.html");
